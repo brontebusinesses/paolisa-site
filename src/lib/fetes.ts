@@ -63,17 +63,18 @@ export const DUOS = [
  * l'acheteur après paiement. Montants choisis par Bronté : 30, 50, 75, 100 €.
  *
  * Les variantIds viennent du produit Shopify « Carte cadeau Paolisa »
- * (handle carte-cadeau). Tant qu'ils sont vides, la section n'apparaît pas
+ * (handle carte-cadeau, gid://shopify/Product/16377955320140, créé le 29/11/2026,
+ * publié sur Online Store, POS, Shop et Paolisa Headless). Tant qu'ils sont vides, la section n'apparaît pas
  * sur le site.
  */
 export const CARTE_CADEAU = {
   handle: 'carte-cadeau',
   image: '/hero/fetes/carte-cadeau.png',
   montants: [
-    { euros: 30, variantId: '' },
-    { euros: 50, variantId: '' },
-    { euros: 75, variantId: '' },
-    { euros: 100, variantId: '' },
+    { euros: 30, variantId: '60288878969164' },
+    { euros: 50, variantId: '60288879001932' },
+    { euros: 75, variantId: '60288879034700' },
+    { euros: 100, variantId: '60288879067468' },
   ],
 };
 export const carteCadeauDispo = (): boolean => CARTE_CADEAU.montants.every((m) => m.variantId);
