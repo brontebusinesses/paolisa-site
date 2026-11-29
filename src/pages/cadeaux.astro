@@ -7,7 +7,9 @@
  * la tranche ; la troisième propose des duos (lib/fetes.ts > DUOS), qui
  * passent le seuil de livraison offerte (60 €).
  *
- * Les duos ne sont PAS des produits Shopify : le bouton ajoute chaque produit
+ * Chaque ensemble est un paquet cadeau (<GiftBox />) qui s ouvre au clic
+ * (details/summary, sans JS) sur ses produits, chacun ajoutable seul.
+ * Les ensembles ne sont PAS des produits Shopify : le bouton ajoute chaque produit
  * au panier local, puis ouvre /panier. Si de vrais coffrets Selfnamed arrivent,
  * on les ajoute au catalogue et ils tomberont d'eux-mêmes dans la bonne tranche.
  */
@@ -16,6 +18,7 @@ import NoticeBar from '../components/NoticeBar.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProductCard from '../components/ProductCard.astro';
+import GiftBox from '../components/GiftBox.astro';
 import { productList, getProduct, productLabel, type Product } from '../lib/products';
 import { isStoreOpen } from '../lib/store-status';
 import { FETES, TRANCHES, DUOS } from '../lib/fetes';
@@ -95,25 +98,48 @@ const duos = DUOS.map((d) => {
         <span class="flex-1 border-t border-line-subtle"></span>
       </div>
       <p class="body-m text-ink-secondary mb-8">Nos ensembles à offrir. Livraison offerte dès 60 €.</p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
         {duos.map((d) => (
           <article class="cadeaux-duo">
-            <div class="cadeaux-duo-scene" role="img" aria-label={d.items.map((p) => p.title).join(' et ')}>
-              <div class="cadeaux-duo-sol"></div>
-              <div class="cadeaux-duo-groupe">
-                {d.scene.map((f, i) => (
-                  <img src={f.src} alt="" loading="lazy" style={`height:${f.h}px;top:${f.dy}px;z-index:${i + 1}`} />
-                ))}
-              </div>
-            </div>
-            <div class="p-5">
-              <h2 class="display-s mb-2 cadeaux-accent">{d.title}</h2>
-              <p class="body-m text-ink-secondary mb-3">{d.pitch}</p>
-              <ul class="caption text-ink-tertiary mb-4">
+            <details class="cadeaux-paquet">
+              <summary>
+                <div class="cadeaux-paquet-boite"><GiftBox tag={d.title.toUpperCase()} /></div>
+                <span class="cadeaux-paquet-hint">
+                  <span class="ferme">OUVRIR LE CADEAU ↓</span><span class="ouvert">REFERMER ↑</span>
+                </span>
+              </summary>
+              <ul class="cadeaux-contenu">
                 {d.items.map((p) => (
-                  <li><a href={p.href} class="underline underline-offset-2">{p.title}</a> · {p.priceLabel}</li>
+                  <li>
+                    <a href={p.href} class="cadeaux-contenu-photo"><img src={p.cardImage} alt={p.title} loading="lazy" /></a>
+                    <div class="min-w-0 flex-1">
+                      <a href={p.href} class="display-s block">{p.title}</a>
+                      <span class="caption text-ink-tertiary">{p.subtitle}</span>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="block mb-1">{p.priceLabel}</span>
+                      {storeOpen && (
+                        <button
+                          type="button"
+                          class="cadeaux-plus"
+                          aria-label={`Ajouter ${p.title} au panier`}
+                          data-quick-add
+                          data-variant={p.shopifyVariantId}
+                          data-slug={p.slug}
+                          data-title={p.title}
+                          data-price={p.priceCents}
+                          data-image={p.cardImage}
+                          data-href={p.href}
+                        >+</button>
+                      )}
+                    </div>
+                  </li>
                 ))}
               </ul>
+            </details>
+            <div class="p-5">
+              <h2 class="display-s mb-2 cadeaux-accent">{d.title}</h2>
+              <p class="body-m text-ink-secondary mb-4">{d.pitch}</p>
               <div class="flex items-center justify-between gap-3">
                 <span class="display-s">{euros(d.total)}</span>
                 {storeOpen && (
@@ -169,10 +195,31 @@ const duos = DUOS.map((d) => {
   }
   .cadeaux-chip:hover { background: var(--bx-clair); }
   .cadeaux-duo { border: 1px solid var(--bx); border-radius: 14px; overflow: hidden; background: #FBF8F1; }
-  .cadeaux-duo-scene { position: relative; height: 240px; background: #F3E2E0; }
-  .cadeaux-duo-sol { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; background: #EAD0CD; }
-  .cadeaux-duo-groupe { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; align-items: flex-end; }
-  .cadeaux-duo-groupe img { position: relative; width: auto; margin: 0 -9px; filter: drop-shadow(0 10px 10px rgba(110, 31, 43, 0.18)); }
+  .cadeaux-paquet summary { list-style: none; cursor: pointer; }
+  .cadeaux-paquet summary::-webkit-details-marker { display: none; }
+  .cadeaux-paquet-boite { position: relative; height: 220px; --bow: 150px; }
+  .cadeaux-paquet-boite :global(.giftbox-noeud) { transition: transform 250ms ease-in-out; }
+  .cadeaux-paquet summary:hover :global(.giftbox-noeud) { transform: translate(-50%, -56%) scale(1.06); }
+  .cadeaux-paquet-hint {
+    display: block;
+    padding: 0.7rem 1.25rem;
+    border-bottom: 1px solid var(--bx-clair);
+    color: var(--bx);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  .cadeaux-paquet .ouvert, .cadeaux-paquet[open] .ferme { display: none; }
+  .cadeaux-paquet[open] .ouvert { display: inline; }
+  .cadeaux-contenu { padding: 0.5rem 1.25rem; border-bottom: 1px solid var(--bx-clair); }
+  .cadeaux-contenu li { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 0; }
+  .cadeaux-contenu li + li { border-top: 1px solid var(--bx-clair); }
+  .cadeaux-contenu-photo { width: 56px; height: 72px; flex-shrink: 0; overflow: hidden; border-radius: 28px 28px 3px 3px; border: 1px solid var(--bx); }
+  .cadeaux-contenu-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .cadeaux-plus {
+    width: 30px; height: 30px; border-radius: 999px;
+    background: var(--bx); color: #FBF8F1; font-size: 18px; line-height: 1;
+  }
   .cadeaux-duo-btn {
     background: var(--bx);
     color: #FBF8F1;
