@@ -33,24 +33,41 @@ export const TRANCHES = [
   { id: 'plus-de-60', label: 'Plus de 60 €', hint: 'Duos, livraison offerte', min: 6000, max: Infinity },
 ] as const;
 
-/** Duos à offrir (prix recalculés à partir du catalogue, jamais en dur). */
+/** Duos à offrir (prix recalculés à partir du catalogue, jamais en dur).
+ *  `scene` = la composition de l'image unique de la carte (retour de Bronté le
+ *  29/11 : « une seule image avec les produits, un seul fond ») : flacons
+ *  détourés posés ensemble, du fond vers l'avant. h = hauteur en px,
+ *  dy = petit décalage vers le bas pour donner de la profondeur. */
 export const DUOS = [
   {
     id: 'duo-eclat',
     title: 'Le duo éclat',
     pitch: 'Le sérum et le contour des yeux : les deux premiers gestes du matin.',
     slugs: ['serum', 'contour-yeux'],
+    scene: [
+      { src: '/hero/duo/serum.webp', h: 150, dy: 0 },
+      { src: '/hero/fetes/contour-yeux.webp', h: 120, dy: 6 },
+    ],
   },
   {
     id: 'duo-nuit',
     title: 'Le duo LA NOTTE',
     pitch: 'Le concentré et la crème de nuit, pour un soin du soir complet.',
     slugs: ['concentre-nuit', 'creme-nuit'],
+    scene: [
+      { src: '/hero/fetes/creme-nuit.webp', h: 170, dy: 0 },
+      { src: '/hero/fetes/concentre-nuit.webp', h: 110, dy: 6 },
+    ],
   },
   {
     id: 'trio-demaquillage',
     title: 'Le trio démaquillage',
     pitch: 'Mousse, huile-lait et tonique : le double nettoyage, en entier.',
     slugs: ['mousse-nettoyante', 'huile-lait-demaquillante', 'tonique'],
+    scene: [
+      { src: '/hero/duo/mousse.webp', h: 160, dy: 0 },
+      { src: '/hero/duo/tonique.webp', h: 185, dy: 4 },
+      { src: '/hero/fetes/huile-lait.webp', h: 160, dy: 8 },
+    ],
   },
 ] as const;

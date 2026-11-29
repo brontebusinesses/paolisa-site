@@ -10,12 +10,12 @@ export default {
           primary: '#FBF8F1',
           secondary: '#F8F3E9',
           tertiary: '#F3EEE0',
-          dark: '#4B3729',
+          dark: 'rgb(var(--c-dark) / <alpha-value>)',
         },
         ink: {
-          primary: '#4B3729',
-          secondary: '#5C4A3A',
-          tertiary: '#8D7A66',
+          primary: 'rgb(var(--c-ink1) / <alpha-value>)',
+          secondary: 'rgb(var(--c-ink2) / <alpha-value>)',
+          tertiary: 'rgb(var(--c-ink3) / <alpha-value>)',
           inverse: '#FBF8F1',
         },
         line: {

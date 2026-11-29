@@ -98,8 +98,13 @@ const duos = DUOS.map((d) => {
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         {duos.map((d) => (
           <article class="cadeaux-duo">
-            <div class="cadeaux-duo-photos">
-              {d.items.map((p) => <img src={p.cardImage} alt={p.title} loading="lazy" />)}
+            <div class="cadeaux-duo-scene" role="img" aria-label={d.items.map((p) => p.title).join(' et ')}>
+              <div class="cadeaux-duo-sol"></div>
+              <div class="cadeaux-duo-groupe">
+                {d.scene.map((f, i) => (
+                  <img src={f.src} alt="" loading="lazy" style={`height:${f.h}px;top:${f.dy}px;z-index:${i + 1}`} />
+                ))}
+              </div>
             </div>
             <div class="p-5">
               <h2 class="display-s mb-2 cadeaux-accent">{d.title}</h2>
@@ -164,11 +169,10 @@ const duos = DUOS.map((d) => {
   }
   .cadeaux-chip:hover { background: var(--bx-clair); }
   .cadeaux-duo { border: 1px solid var(--bx); border-radius: 14px; overflow: hidden; background: #FBF8F1; }
-  .cadeaux-duo-photos {
-    display: flex;
-    background: repeating-linear-gradient(90deg, var(--bx-clair) 0 14px, #FBF8F1 14px 28px);
-  }
-  .cadeaux-duo-photos img { flex: 1; min-width: 0; aspect-ratio: 3 / 4; object-fit: cover; }
+  .cadeaux-duo-scene { position: relative; height: 240px; background: #F3E2E0; }
+  .cadeaux-duo-sol { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; background: #EAD0CD; }
+  .cadeaux-duo-groupe { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; align-items: flex-end; }
+  .cadeaux-duo-groupe img { position: relative; width: auto; margin: 0 -9px; filter: drop-shadow(0 10px 10px rgba(110, 31, 43, 0.18)); }
   .cadeaux-duo-btn {
     background: var(--bx);
     color: #FBF8F1;
