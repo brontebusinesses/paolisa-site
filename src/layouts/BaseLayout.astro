@@ -4,6 +4,7 @@
  */
 import '../styles/global.css';
 import { fetesActives } from '../lib/fetes';
+import Neige from '../components/Neige.astro';
 import Analytics from '@vercel/analytics/astro';
 import JudgeMe from '../components/JudgeMe.astro';
 import Cart from '../components/Cart.astro';
@@ -65,6 +66,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://paolisa.
     </script>
   </head>
   <body data-hero-overlay={heroOverlay ? 'true' : 'false'}>
+    {fetesActives() && <Neige />}
     <slot />
     <CookieConsent />
     <MetaPixel />

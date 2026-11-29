@@ -1,0 +1,69 @@
+---
+/**
+ * <Neige /> : quelques flocons qui tombent ~3 s à l'arrivée sur le site
+ * (fêtes 2026, choix de Bronté le 29/11). Inclus par BaseLayout tant que
+ * fetesActives().
+ *
+ * Règles :
+ *  • une fois par jour et par navigateur (localStorage, protégé par try/catch) ;
+ *  • jamais si la personne a demandé à réduire les animations ;
+ *  • couche `pointer-events: none` : on peut cliquer pendant que ça tombe ;
+ *  • tout est retiré du DOM après l'animation.
+ */
+---
+
+<script is:inline>
+  (function () {
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var cle = 'paolisa_neige_' + new Date().toISOString().slice(0, 10);
+      try {
+        if (localStorage.getItem(cle)) return;
+        localStorage.setItem(cle, '1');
+      } catch (e) {}
+      var demarrer = function () {
+        var couche = document.createElement('div');
+        couche.setAttribute('aria-hidden', 'true');
+        couche.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden';
+        var style = document.createElement('style');
+        style.textContent =
+          '@keyframes paolisa-neige{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.0}}';
+        couche.appendChild(style);
+        /* Version 2 (Bronté, 29/11 : « des plus gros flocons qu'on voit, qu'on
+           soit un peu surpris ») : vrais flocons en étoile (SVG), 10 à 34 px,
+           plus quelques petits points de neige pour la profondeur. */
+        var branches =
+          '<path d="M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5"/>' +
+          '<path d="M0-10l-2.5-2.5M0-10l2.5-2.5M0 10l-2.5 2.5M0 10l2.5 2.5"/>' +
+          '<path d="M-8.7-5-9.6-8.5M-8.7-5-12-3.8M8.7 5 9.6 8.5M8.7 5 12 3.8"/>' +
+          '<path d="M-8.7 5-12 3.8M-8.7 5-9.6 8.5M8.7-5 12-3.8M8.7-5 9.6-8.5"/>';
+        /* Contour rose-bordeaux sous le blanc : sur le fond ivoire du site,
+           un flocon tout blanc ne se voyait pas. */
+        var flocon =
+          '<svg viewBox="-13 -13 26 26" width="100%" height="100%" fill="none" stroke-linecap="round">' +
+          '<g stroke="#C98A93" stroke-width="3.4" stroke-opacity=".75">' + branches + '</g>' +
+          '<g stroke="#fff" stroke-width="1.7">' + branches + '</g></svg>';
+        var mobile = window.innerWidth < 768;
+        var n = mobile ? 30 : 55;
+        for (var i = 0; i < n; i++) {
+          var f = document.createElement('span');
+          var gros = Math.random() < 0.6;
+          var taille = gros ? 16 + Math.random() * (mobile ? 22 : 28) : 5 + Math.random() * 5;
+          f.style.cssText =
+            'position:absolute;top:-40px;display:block;' +
+            
+            'left:' + Math.random() * 100 + '%;width:' + taille + 'px;height:' + taille + 'px;' +
+            '--dx:' + (Math.random() * 80 - 40) + 'px;--rot:' + (Math.random() * 360 - 180) + 'deg;' +
+            'animation:paolisa-neige ' + (2.6 + Math.random() * 1.6) + 's cubic-bezier(.25,.6,.5,1) ' + Math.random() * 1.1 + 's forwards';
+          if (gros) f.innerHTML = flocon;
+          else f.style.cssText += 'border-radius:50%;background:#fff;border:1.5px solid rgba(201,138,147,.8);';
+          couche.appendChild(f);
+        }
+        document.body.appendChild(couche);
+        setTimeout(function () { couche.remove(); }, 6500);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+      else demarrer();
+    } catch (e) {}
+  })();
+</script>

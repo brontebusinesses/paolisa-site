@@ -30,7 +30,7 @@ export const fetesActives = (now: Date = new Date()): boolean =>
 export const TRANCHES = [
   { id: 'moins-de-30', label: 'Moins de 30 €', hint: 'Tonique, mousse', min: 0, max: 3000 },
   { id: 'de-30-a-60', label: 'De 30 à 60 €', hint: 'Crème de nuit, sérum', min: 3000, max: 6000 },
-  { id: 'duos-et-packs', label: 'Nos duos et packs', hint: '60 €, livraison offerte', min: 6000, max: Infinity },
+  { id: 'duos-et-packs', label: 'Nos duos et packs', hint: '60 €, port offert', min: 6000, max: Infinity },
 ] as const;
 
 /** Duos à offrir (prix recalculés à partir du catalogue, jamais en dur).
