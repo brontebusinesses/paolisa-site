@@ -75,9 +75,10 @@ const avis = [
             <p class="mono-label text-ink-tertiary mb-4">{product.format}</p>
 
             {reviewProductId && (
-              <a href="#avis" class="mono-label text-ink-tertiary hover:text-ink-primary block mb-6">
-                → LIRE LES AVIS
-              </a>
+              <div class="flex flex-wrap gap-x-5 gap-y-2 mb-6">
+                <a href="#avis" class="mono-label text-ink-tertiary hover:text-ink-primary">→ LIRE LES AVIS</a>
+                <a href="?avis=1#laisser-un-avis" class="mono-label text-ink-tertiary hover:text-ink-primary underline underline-offset-4">DONNER VOTRE AVIS</a>
+              </div>
             )}
 
             <p class="font-mono text-[18px] tracking-[0.05em] text-ink-primary mb-8">
