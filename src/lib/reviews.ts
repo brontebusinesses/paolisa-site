@@ -48,6 +48,15 @@ const PRODUCT_IDS: Record<string, string> = {
   'stick-solaire': '15840718946636',
   'patchs-yeux': '15975026852172',
   'patchs-yeux-fatigue': '15975308591436',
+  // Ajoutés le 29/11/2026 : ces 7 fiches n'avaient aucune section avis
+  // (relevé par Bronté sur la mousse nettoyante). IDs lus dans Shopify.
+  'patchs-yeux-cafeine': '16101427085644',
+  'mousse-nettoyante': '16081054761292',
+  'huile-lait-demaquillante': '16081057120588',
+  'tonique': '16081056334156',
+  'concentre-nuit': '16081058103628',
+  'contour-nuit': '16081048174924',
+  'creme-nuit': '16081059250508',
 };
 
 export const productGidForSlug = (slug: string): string | undefined => {

@@ -154,6 +154,11 @@ const { productId } = Astro.props;
       noteHaut.textContent = `${starsToText(average)} ${average.toFixed(1)}/5 · ${reviews.length} avis`;
       noteHaut.classList.remove('hidden');
     }
+    const lireHaut = document.querySelector<HTMLElement>('[data-avis-lire-haut]');
+    if (lireHaut) {
+      lireHaut.classList.remove('hidden');
+      lireHaut.classList.add('flex');
+    }
 
     liste.innerHTML = '';
     for (const review of reviews) {

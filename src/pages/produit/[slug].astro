@@ -79,10 +79,16 @@ const related = gammeList().filter((p) => p.slug !== product.slug).slice(0, 3);
               supplémentaire, et rien ne s'affiche s'il n'y a aucun avis.
             */}
             {reviewProductId && (
-              <a href="#avis" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-8 group">
-                <span class="font-mono text-[13px] tracking-[0.05em] text-ink-primary hidden" data-avis-note-haut />
-                <span class="mono-label text-ink-tertiary group-hover:text-ink-primary">→ LIRE LES AVIS</span>
-              </a>
+              <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 mb-8">
+                <a href="#avis" class="hidden flex-wrap items-baseline gap-x-3 gap-y-1 group" data-avis-lire-haut>
+                  <span class="font-mono text-[13px] tracking-[0.05em] text-ink-primary" data-avis-note-haut />
+                  <span class="mono-label text-ink-tertiary group-hover:text-ink-primary">→ LIRE LES AVIS</span>
+                </a>
+                {/* Toujours visible, même sans avis (retour de Bronté le 29/11 :
+                    « je ne sais pas où laisser un avis »). ?avis=1 ouvre le
+                    formulaire et fait défiler jusqu'à lui (AvisProduit). */}
+                <a href="?avis=1#laisser-un-avis" class="mono-label text-ink-tertiary hover:text-ink-primary underline underline-offset-4">DONNER VOTRE AVIS</a>
+              </div>
             )}
 
             <p class="body-l text-ink-secondary mb-8 max-w-prose">
