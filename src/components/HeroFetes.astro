@@ -29,6 +29,9 @@ import GiftBox from './GiftBox.astro';
       <div>
       <a href="/cadeaux" class="hero-fetes-band" aria-label="Voir les idées cadeaux">
         <GiftBox tag="POUR TOI" />
+        {/* Branches de houx (choix de Bronté le 29/11, version « plus naturelle »). */}
+        <img src="/hero/fetes/houx.svg" alt="" aria-hidden="true" class="hero-fetes-houx hero-fetes-houx--haut" />
+        <img src="/hero/fetes/houx.svg" alt="" aria-hidden="true" class="hero-fetes-houx hero-fetes-houx--bas" />
       </a>
       <a href="/gamme#la-notte" class="hero-fetes-notte">
         <span>LA NOTTE, LE NOUVEAU RITUEL DU SOIR</span><span aria-hidden="true">→</span>
@@ -90,6 +93,13 @@ import GiftBox from './GiftBox.astro';
   @media (min-width: 768px) { .hero-fetes-band { height: 460px; border-radius: 18px; --bow: 240px; } }
   .hero-fetes-notte { display: flex; justify-content: space-between; margin-top: 0.6rem; color: var(--bx); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.14em; }
   .hero-fetes-notte:hover { opacity: 0.75; }
+  .hero-fetes-houx { position: absolute; pointer-events: none; height: auto; filter: drop-shadow(0 3px 4px rgba(40, 20, 20, 0.25)); }
+  .hero-fetes-houx--haut { top: -4%; left: -6%; width: 38%; transform: rotate(-14deg); }
+  .hero-fetes-houx--bas { bottom: -6%; right: -5%; width: 30%; transform: scaleX(-1) rotate(-20deg); }
+  @media (min-width: 768px) {
+    .hero-fetes-houx--haut { width: 34%; top: -1%; left: -2%; }
+    .hero-fetes-houx--bas { width: 27%; bottom: -1%; right: -1%; }
+  }
   .hero-fetes-band:hover :global(.giftbox-noeud) { transform: translate(-50%, -56%) scale(1.06); }
   .hero-fetes-tranches { display: flex; flex-direction: column; gap: 0.5rem; }
   .hero-fetes-tranche {

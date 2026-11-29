@@ -1,0 +1,50 @@
+---
+/**
+ * <Neige /> : quelques flocons qui tombent ~3 s à l'arrivée sur le site
+ * (fêtes 2026, choix de Bronté le 29/11). Inclus par BaseLayout tant que
+ * fetesActives().
+ *
+ * Règles :
+ *  • une fois par jour et par navigateur (localStorage, protégé par try/catch) ;
+ *  • jamais si la personne a demandé à réduire les animations ;
+ *  • couche `pointer-events: none` : on peut cliquer pendant que ça tombe ;
+ *  • tout est retiré du DOM après l'animation.
+ */
+---
+
+<script is:inline>
+  (function () {
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var cle = 'paolisa_neige_' + new Date().toISOString().slice(0, 10);
+      try {
+        if (localStorage.getItem(cle)) return;
+        localStorage.setItem(cle, '1');
+      } catch (e) {}
+      var demarrer = function () {
+        var couche = document.createElement('div');
+        couche.setAttribute('aria-hidden', 'true');
+        couche.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden';
+        var style = document.createElement('style');
+        style.textContent = '@keyframes paolisa-neige{to{transform:translate(var(--dx),105vh);opacity:0}}';
+        couche.appendChild(style);
+        var n = window.innerWidth < 768 ? 34 : 60;
+        for (var i = 0; i < n; i++) {
+          var f = document.createElement('span');
+          var taille = 4 + Math.random() * 6;
+          f.style.cssText =
+            'position:absolute;top:-12px;border-radius:50%;background:#fff;' +
+            'box-shadow:0 0 3px rgba(110,31,43,.35);opacity:.95;' +
+            'left:' + Math.random() * 100 + '%;width:' + taille + 'px;height:' + taille + 'px;' +
+            '--dx:' + (Math.random() * 60 - 30) + 'px;' +
+            'animation:paolisa-neige ' + (2.2 + Math.random() * 1.3) + 's linear ' + Math.random() * 0.9 + 's forwards';
+          couche.appendChild(f);
+        }
+        document.body.appendChild(couche);
+        setTimeout(function () { couche.remove(); }, 5000);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+      else demarrer();
+    } catch (e) {}
+  })();
+</script>
