@@ -46,7 +46,7 @@ import GiftBox from './GiftBox.astro';
         <ul class="hero-fetes-tranches mb-5 md:mb-8">
           {TRANCHES.map((t, i) => (
             <li>
-              <a href={`/cadeaux#${t.id}`} class:list={['hero-fetes-tranche', i === TRANCHES.length - 1 && 'is-plein']}>
+              <a href={`/cadeaux#${t.id}`} class:list={['hero-fetes-tranche', i % 2 === 1 && 'is-plein']}>
                 <span class="hero-fetes-tranche-label">{t.label}</span>
                 <span class="hero-fetes-tranche-hint">{t.hint} →</span>
               </a>
@@ -56,7 +56,7 @@ import GiftBox from './GiftBox.astro';
               « on ne voit pas directement qu'il y a des cartes cadeaux »). */}
           {carteCadeauDispo() && (
             <li>
-              <a href="/cadeaux#carte-cadeau" class="hero-fetes-tranche">
+              <a href="/cadeaux#carte-cadeau" class="hero-fetes-tranche is-plein">
                 <span class="hero-fetes-tranche-label">Carte cadeau</span>
                 <span class="hero-fetes-tranche-hint">30 à 100 €, par email →</span>
               </a>

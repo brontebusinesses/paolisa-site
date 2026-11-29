@@ -110,7 +110,7 @@ import Button from '../components/Button.astro';
     }
     if (subtotalEl) subtotalEl.textContent = money(subtotalCents());
     const cartesSeules = onlyGiftCards();
-    if (shipEl) shipEl.textContent = cartesSeules ? 'Aucune, code envoyé par email' : freeShipping() ? 'OFFERTE' : 'Calculée au paiement';
+    if (shipEl) shipEl.textContent = cartesSeules ? 'Par email' : freeShipping() ? 'OFFERTE' : 'Calculée au paiement';
     if (nudgeEl) {
       if (cartesSeules || freeShipping()) {
         nudgeEl.classList.add('hidden');
