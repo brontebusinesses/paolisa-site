@@ -42,14 +42,14 @@ const tranchePlus = TRANCHES[2];
 const duos = DUOS.map((d) => {
   const items = d.slugs.map((s) => getProduct(s)).filter((p): p is Product => !!p && p.available);
   const total = items.reduce((n, p) => n + p.priceCents, 0);
-  return { ...d, items, total };
+  return { ...d, items, total, economie: total - d.prixCents };
 }).filter((d) => d.items.length === d.slugs.length);
 
 /* Cases de complément (retour de Bronté le 29/11 : « un bloc où il n'y a
    rien, c'est moche »). Grille à 2 colonnes, puis 4 à partir de lg : on
    ajoute autant de cartes « paquet cadeau » qu'il manque de cases pour finir
    la dernière rangée, chacune visible seulement là où elle sert. */
-const prixMinEnsemble = duos.length ? Math.min(...duos.map((d) => d.total)) : 0;
+const prixMinEnsemble = duos.length ? Math.min(...duos.map((d) => d.prixCents)) : 0;
 const complements = (n: number) => {
   const pour4 = (4 - (n % 4)) % 4;
   const pour2 = n % 2;
@@ -112,7 +112,7 @@ const complements = (n: number) => {
               <div class="px-4 md:px-6 py-6 border-t border-line-subtle">
                 <p class="mono-label mb-3">LES ENSEMBLES / CADEAU</p>
                 <h3 class="display-s mb-1">Envie d'offrir plus ?</h3>
-                <p class="body-m text-ink-tertiary mb-4">Duos et trio dès {euros(prixMinEnsemble)}, livraison offerte</p>
+                <p class="body-m text-ink-tertiary mb-4">Duos et trio à {euros(prixMinEnsemble)}, livraison offerte</p>
                 <span class="font-mono text-ink-tertiary text-[11px] tracking-[0.05em]">VOIR LES ENSEMBLES ↓</span>
               </div>
             </a>
@@ -126,7 +126,7 @@ const complements = (n: number) => {
         <p class="mono-label whitespace-nowrap cadeaux-accent">{tranchePlus.label.toUpperCase()}</p>
         <span class="flex-1 border-t border-line-subtle"></span>
       </div>
-      <p class="body-m text-ink-secondary mb-8">Nos ensembles à offrir. Livraison offerte dès 60 €.</p>
+      <p class="body-m text-ink-secondary mb-8">Achetés ensemble, ils reviennent moins cher. Et la livraison est offerte.</p>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
         {duos.map((d) => (
           <article class="cadeaux-duo">
@@ -170,7 +170,10 @@ const complements = (n: number) => {
               <h2 class="display-s mb-2 cadeaux-accent">{d.title}</h2>
               <p class="body-m text-ink-secondary mb-4">{d.pitch}</p>
               <div class="flex items-center justify-between gap-3">
-                <span class="display-s">{euros(d.total)}</span>
+                <span class="flex flex-col">
+                  <span class="caption text-ink-tertiary"><s>{euros(d.total)}</s> · {euros(d.economie)} d'économie</span>
+                  <span class="display-s">{euros(d.prixCents)}</span>
+                </span>
                 {storeOpen && (
                   <button
                     type="button"
@@ -180,7 +183,7 @@ const complements = (n: number) => {
                       priceCents: p.priceCents, qty: 1, image: p.cardImage, href: p.href,
                     })))}
                   >
-                    AJOUTER AU PANIER →
+                    AJOUTER →
                   </button>
                 )}
               </div>
@@ -324,6 +327,7 @@ const complements = (n: number) => {
   .cadeaux-montants input:checked + span { background: var(--bx); color: #FBF8F1; }
   .cadeaux-montants input:focus-visible + span { outline: 2px solid var(--bx); outline-offset: 2px; }
   .cadeaux-duo-btn {
+    white-space: nowrap;
     background: var(--bx);
     color: #FBF8F1;
     border-radius: 999px;

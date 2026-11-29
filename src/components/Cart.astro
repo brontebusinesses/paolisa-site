@@ -50,7 +50,7 @@
 </div>
 
 <script>
-  import { addItem, count, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree, onlyGiftCards } from '../lib/cart-client';
+  import { addItem, count, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree, onlyGiftCards, ensembleSavingsCents } from '../lib/cart-client';
 
   const updateBadge = () => {
     document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((el) => {
@@ -68,7 +68,7 @@
     (toast.querySelector('[data-toast-img]') as HTMLImageElement).src = line.image;
     toast.querySelector('[data-toast-title]')!.textContent = line.title;
     toast.querySelector('[data-toast-meta]')!.textContent = `Quantité ${line.qty} · ${money(line.priceCents * line.qty)}`;
-    toast.querySelector('[data-toast-subtotal]')!.textContent = money(subtotalCents());
+    toast.querySelector('[data-toast-subtotal]')!.textContent = money(subtotalCents() - ensembleSavingsCents());
     (toast.querySelector('[data-toast-checkout]') as HTMLAnchorElement).href = checkoutUrl();
     const nudge = toast.querySelector('[data-toast-nudge]') as HTMLElement;
     if (onlyGiftCards() || freeShipping()) {

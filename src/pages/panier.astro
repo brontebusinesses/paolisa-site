@@ -41,6 +41,10 @@ import Button from '../components/Button.astro';
               <span class="body-l text-ink-secondary">Sous-total</span>
               <span data-cart-subtotal class="font-mono text-[15px] tracking-[0.05em]"></span>
             </div>
+            <div data-cart-remise-row class="hidden flex items-baseline justify-between mb-3">
+              <span class="body-l text-ink-secondary">Remise ensemble</span>
+              <span data-cart-remise class="font-mono text-[15px] tracking-[0.05em]"></span>
+            </div>
             <div class="flex items-baseline justify-between mb-6">
               <span class="body-l text-ink-secondary">Livraison</span>
               <span data-cart-shipping class="font-mono text-[13px] tracking-[0.05em] text-ink-tertiary">—</span>
@@ -61,7 +65,7 @@ import Button from '../components/Button.astro';
 </BaseLayout>
 
 <script>
-  import { getCart, setQty, removeItem, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree, onlyGiftCards } from '../lib/cart-client';
+  import { getCart, setQty, removeItem, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree, onlyGiftCards, ensembleSavingsCents } from '../lib/cart-client';
 
   const empty = document.querySelector<HTMLElement>('[data-cart-empty]');
   const full = document.querySelector<HTMLElement>('[data-cart-full]');
@@ -109,6 +113,13 @@ import Button from '../components/Button.astro';
         .join('');
     }
     if (subtotalEl) subtotalEl.textContent = money(subtotalCents());
+    const remise = ensembleSavingsCents();
+    const remiseRow = document.querySelector<HTMLElement>('[data-cart-remise-row]');
+    const remiseEl = document.querySelector<HTMLElement>('[data-cart-remise]');
+    if (remiseRow && remiseEl) {
+      remiseRow.classList.toggle('hidden', remise === 0);
+      remiseEl.textContent = `−${money(remise)}`;
+    }
     const cartesSeules = onlyGiftCards();
     if (shipEl) shipEl.textContent = cartesSeules ? 'Par email' : freeShipping() ? 'OFFERTE' : 'Calculée au paiement';
     if (nudgeEl) {

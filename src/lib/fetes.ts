@@ -30,10 +30,18 @@ export const fetesActives = (now: Date = new Date()): boolean =>
 export const TRANCHES = [
   { id: 'moins-de-30', label: 'Moins de 30 €', hint: 'Tonique, mousse', min: 0, max: 3000 },
   { id: 'de-30-a-60', label: 'De 30 à 60 €', hint: 'Crème de nuit, sérum', min: 3000, max: 6000 },
-  { id: 'plus-de-60', label: 'Plus de 60 €', hint: 'Duos, livraison offerte', min: 6000, max: Infinity },
+  { id: 'duos-et-packs', label: 'Nos duos et packs', hint: '60 €, livraison offerte', min: 6000, max: Infinity },
 ] as const;
 
 /** Duos à offrir (prix recalculés à partir du catalogue, jamais en dur).
+ *  prixCents = prix de l'ensemble (décision de Bronté le 29/11 : tous à 60 €,
+ *  livraison offerte). La remise est faite par Shopify au paiement, par des
+ *  remises automatiques « achetez X, obtenez Y » créées le 29/11 :
+ *    duo éclat    : sérum acheté, contour des yeux -17 €  (DiscountAutomaticNode/2299705033036)
+ *    duo LA NOTTE : crème de nuit achetée, concentré -7 €  (DiscountAutomaticNode/2299705164108)
+ *    trio         : mousse + huile-lait achetées, tonique -15 € (DiscountAutomaticNode/2299705196876)
+ *  Elles se cumulent entre elles et avec la livraison offerte, pas avec les codes.
+ *  Si un prix change ici, changer aussi la remise dans Shopify (et inversement).
  *  Chaque ensemble s'affiche comme un paquet cadeau (<GiftBox />) qui
  *  s'ouvre au clic sur les produits, chacun avec sa propre photo. */
 export const DUOS = [
@@ -42,18 +50,21 @@ export const DUOS = [
     title: 'Le duo éclat',
     pitch: 'Le sérum et le contour des yeux : les deux premiers gestes du matin.',
     slugs: ['serum', 'contour-yeux'],
+    prixCents: 6000,
   },
   {
     id: 'duo-nuit',
     title: 'Le duo LA NOTTE',
     pitch: 'Le concentré et la crème de nuit, pour un soin du soir complet.',
     slugs: ['concentre-nuit', 'creme-nuit'],
+    prixCents: 6000,
   },
   {
     id: 'trio-demaquillage',
     title: 'Le trio démaquillage',
     pitch: 'Mousse, huile-lait et tonique : le double nettoyage, en entier.',
     slugs: ['mousse-nettoyante', 'huile-lait-demaquillante', 'tonique'],
+    prixCents: 6000,
   },
 ] as const;
 
