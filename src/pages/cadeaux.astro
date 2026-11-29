@@ -1,0 +1,182 @@
+---
+/**
+ * Page « Idées cadeaux » (fêtes 2026), validée par Bronté le 29/11/2026.
+ *
+ * Guide par budget en trois tranches (lib/fetes.ts > TRANCHES). Les deux
+ * premières listent les produits réels du catalogue dont le prix tombe dans
+ * la tranche ; la troisième propose des duos (lib/fetes.ts > DUOS), qui
+ * passent le seuil de livraison offerte (60 €).
+ *
+ * Les duos ne sont PAS des produits Shopify : le bouton ajoute chaque produit
+ * au panier local, puis ouvre /panier. Si de vrais coffrets Selfnamed arrivent,
+ * on les ajoute au catalogue et ils tomberont d'eux-mêmes dans la bonne tranche.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NoticeBar from '../components/NoticeBar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { productList, getProduct, productLabel, type Product } from '../lib/products';
+import { isStoreOpen } from '../lib/store-status';
+import { FETES, TRANCHES, DUOS } from '../lib/fetes';
+
+const storeOpen = isStoreOpen();
+const euros = (c: number) =>
+  new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
+
+const vendables = productList()
+  .filter((p) => p.available && !p.comingSoon)
+  .sort((a, b) => a.priceCents - b.priceCents);
+
+const parTranche = TRANCHES.slice(0, 2).map((t) => ({
+  ...t,
+  produits: vendables.filter((p) => p.priceCents >= t.min && p.priceCents < t.max),
+}));
+const tranchePlus = TRANCHES[2];
+
+const duos = DUOS.map((d) => {
+  const items = d.slugs.map((s) => getProduct(s)).filter((p): p is Product => !!p && p.available);
+  const total = items.reduce((n, p) => n + p.priceCents, 0);
+  return { ...d, items, total };
+}).filter((d) => d.items.length === d.slugs.length);
+---
+
+<BaseLayout
+  title="Idées cadeaux | Paolisa"
+  description="Idées cadeaux skincare végane fabriquée en Europe : moins de 30 €, de 30 à 60 €, et des duos dès 60 € avec livraison offerte."
+>
+  <NoticeBar message="LIVRAISON OFFERTE DÈS 60 € EN UE · RETOURS SOUS 30 JOURS" />
+  <Header transparent={false} currentPath="/cadeaux" />
+
+  <main style={`--bx:${FETES.bordeaux};--bx-clair:${FETES.bordeauxClair};`}>
+    <section class="container-paolisa pt-8 md:pt-12 pb-8 md:pb-12">
+      <p class="mono-label mb-4 cadeaux-accent">LES FÊTES CHEZ PAOLISA</p>
+      <h1 class="display-l mb-4 cadeaux-accent">Idées cadeaux</h1>
+      <p class="body-l text-ink-secondary max-w-prose mb-8">
+        Un soin choisi, plutôt qu'un de plus. Choisissez un budget.
+        Pour une livraison avant Noël, commandez avant le {FETES.dateLimiteLabel}.
+      </p>
+      <nav class="cadeaux-nav" aria-label="Budgets">
+        {TRANCHES.map((t) => <a href={`#${t.id}`} class="cadeaux-chip">{t.label}</a>)}
+      </nav>
+    </section>
+
+    {parTranche.map((t) => (
+      <section id={t.id} class="container-paolisa pb-14 md:pb-20 scroll-mt-28">
+        <div class="flex items-center gap-4 mb-8">
+          <p class="mono-label whitespace-nowrap cadeaux-accent">{t.label.toUpperCase()}</p>
+          <span class="flex-1 border-t border-line-subtle"></span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line-faint border border-line-faint">
+          {t.produits.map((p) => (
+            <ProductCard
+              href={p.href}
+              image={p.cardImage}
+              imageAlt={p.title}
+              eyebrow={`${productLabel(p)} / ${p.category}`}
+              title={p.title}
+              subtitle={p.subtitle}
+              price={p.priceLabel}
+              status={p.status}
+              quickAdd={storeOpen && p.available}
+              variantId={p.shopifyVariantId}
+              slug={p.slug}
+              priceCents={p.priceCents}
+              accentColor={p.accentColor}
+            />
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section id={tranchePlus.id} class="container-paolisa pb-16 md:pb-24 scroll-mt-28">
+      <div class="flex items-center gap-4 mb-3">
+        <p class="mono-label whitespace-nowrap cadeaux-accent">{tranchePlus.label.toUpperCase()}</p>
+        <span class="flex-1 border-t border-line-subtle"></span>
+      </div>
+      <p class="body-m text-ink-secondary mb-8">Nos ensembles à offrir. Livraison offerte dès 60 €.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {duos.map((d) => (
+          <article class="cadeaux-duo">
+            <div class="cadeaux-duo-photos">
+              {d.items.map((p) => <img src={p.cardImage} alt={p.title} loading="lazy" />)}
+            </div>
+            <div class="p-5">
+              <h2 class="display-s mb-2 cadeaux-accent">{d.title}</h2>
+              <p class="body-m text-ink-secondary mb-3">{d.pitch}</p>
+              <ul class="caption text-ink-tertiary mb-4">
+                {d.items.map((p) => (
+                  <li><a href={p.href} class="underline underline-offset-2">{p.title}</a> · {p.priceLabel}</li>
+                ))}
+              </ul>
+              <div class="flex items-center justify-between gap-3">
+                <span class="display-s">{euros(d.total)}</span>
+                {storeOpen && (
+                  <button
+                    type="button"
+                    class="cadeaux-duo-btn"
+                    data-duo={JSON.stringify(d.items.map((p) => ({
+                      variantId: p.shopifyVariantId, slug: p.slug, title: p.title,
+                      priceCents: p.priceCents, qty: 1, image: p.cardImage, href: p.href,
+                    })))}
+                  >
+                    AJOUTER AU PANIER →
+                  </button>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="caption text-ink-tertiary mt-8">
+        Vous hésitez sur son type de peau ?
+        <a href="/diagnostic" class="underline underline-offset-2">Le diagnostic en trois questions</a>.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { addItem } from '../lib/cart-client';
+  document.querySelectorAll<HTMLButtonElement>('[data-duo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lines = JSON.parse(btn.dataset.duo || '[]');
+      lines.forEach((l: Parameters<typeof addItem>[0]) => addItem(l));
+      window.location.href = '/panier';
+    });
+  });
+</script>
+
+<style>
+  .cadeaux-accent { color: var(--bx); }
+  .cadeaux-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cadeaux-chip {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--bx);
+    border-radius: 999px;
+    color: var(--bx);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .cadeaux-chip:hover { background: var(--bx-clair); }
+  .cadeaux-duo { border: 1px solid var(--bx); border-radius: 14px; overflow: hidden; background: #FBF8F1; }
+  .cadeaux-duo-photos {
+    display: flex;
+    background: repeating-linear-gradient(90deg, var(--bx-clair) 0 14px, #FBF8F1 14px 28px);
+  }
+  .cadeaux-duo-photos img { flex: 1; min-width: 0; aspect-ratio: 3 / 4; object-fit: cover; }
+  .cadeaux-duo-btn {
+    background: var(--bx);
+    color: #FBF8F1;
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  .cadeaux-duo-btn:hover { opacity: 0.9; }
+</style>

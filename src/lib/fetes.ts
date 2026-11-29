@@ -1,0 +1,56 @@
+/**
+ * Habillage des fêtes (décembre 2026), validé par Bronté le 29/11/2026 :
+ * option « B », accent bordeaux sur la DA actuelle (fond ivoire conservé,
+ * rayures bordeaux et crème façon papier cadeau), plus un guide cadeaux par
+ * budget (/cadeaux).
+ *
+ * Deux dates, deux mécanismes :
+ *  • dateLimiteNoel : lue DANS LE NAVIGATEUR par la barre du haut. Le message
+ *    « Commandez avant le 12.12 » disparaît tout seul le 13 au matin, sans
+ *    redéploiement (le site est statique, une date lue au build ne bougerait pas).
+ *  • finHabillage : lue AU BUILD. Le premier déploiement après cette date
+ *    retire tout l'habillage (hero, couleur de la barre, entrée de menu).
+ *    Pour le retirer pile à la date : relancer un déploiement sur Vercel.
+ *
+ * Date limite fixée par Bronté (production Selfnamed à la commande) :
+ * 12 décembre au plus tard.
+ */
+export const FETES = {
+  dateLimiteNoel: '2026-12-12T23:59:59+01:00',
+  dateLimiteLabel: '12.12',
+  finHabillage: '2027-01-06T23:59:59+01:00',
+  bordeaux: '#6E1F2B',
+  bordeauxClair: '#EBD3D3',
+} as const;
+
+export const fetesActives = (now: Date = new Date()): boolean =>
+  now.getTime() < new Date(FETES.finHabillage).getTime();
+
+/** Tranches du guide cadeaux, en centimes (bornes : min inclus, max exclu). */
+export const TRANCHES = [
+  { id: 'moins-de-30', label: 'Moins de 30 €', hint: 'Stick, patchs, tonique', min: 0, max: 3000 },
+  { id: 'de-30-a-60', label: 'De 30 à 60 €', hint: 'Sérum, contour, crème', min: 3000, max: 6000 },
+  { id: 'plus-de-60', label: 'Plus de 60 €', hint: 'Duos, livraison offerte', min: 6000, max: Infinity },
+] as const;
+
+/** Duos à offrir (prix recalculés à partir du catalogue, jamais en dur). */
+export const DUOS = [
+  {
+    id: 'duo-eclat',
+    title: 'Le duo éclat',
+    pitch: 'Le sérum et le contour des yeux : les deux premiers gestes du matin.',
+    slugs: ['serum', 'contour-yeux'],
+  },
+  {
+    id: 'duo-nuit',
+    title: 'Le duo LA NOTTE',
+    pitch: 'Le concentré et la crème de nuit, pour un soin du soir complet.',
+    slugs: ['concentre-nuit', 'creme-nuit'],
+  },
+  {
+    id: 'trio-demaquillage',
+    title: 'Le trio démaquillage',
+    pitch: 'Mousse, huile-lait et tonique : le double nettoyage, en entier.',
+    slugs: ['mousse-nettoyante', 'huile-lait-demaquillante', 'tonique'],
+  },
+] as const;

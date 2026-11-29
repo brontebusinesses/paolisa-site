@@ -1,0 +1,112 @@
+---
+/**
+ * <HeroFetes /> : premier écran de l'accueil pendant les fêtes 2026.
+ *
+ * Validé par Bronté le 29/11/2026 : mélange des pistes « papier cadeau » et
+ * « guide par budget », palette B (accent bordeaux sur la DA actuelle).
+ *
+ * Les rayures bordeaux et crème reprennent le motif du packaging LA NOTTE,
+ * façon papier cadeau. Les flacons sont les PNG/WebP détourés du hero duo,
+ * donc aucune nouvelle photo n'est nécessaire.
+ *
+ * Objectif mesurable : faire passer plus de visiteuses de l'accueil vers une
+ * page produit. Le premier écran donne donc trois portes d'entrée claires
+ * (les tranches de budget), toutes vers /cadeaux.
+ *
+ * Affiché seulement si fetesActives() (lib/fetes.ts), voir index.astro.
+ */
+import { FETES, TRANCHES } from '../lib/fetes';
+
+const lineup = [
+  { src: '/hero/duo/stick-solaire.webp', alt: 'Stick solaire SPF50', h: 50 },
+  { src: '/hero/duo/serum.webp', alt: 'N°01 Sérum éclat', h: 62 },
+  { src: '/hero/duo/tonique.webp', alt: 'N°05 Tonique hydratant', h: 82 },
+  { src: '/hero/duo/mousse.webp', alt: 'Mousse nettoyante', h: 76 },
+  { src: '/hero/duo/creme-lissante.webp', alt: 'N°03 Crème lissante', h: 76 },
+  { src: '/hero/duo/contour-nuit.webp', alt: 'N°07 Contour nuit', h: 48 },
+];
+---
+
+<section class="hero-fetes bg-bg-primary" aria-label="Les fêtes chez Paolisa" style={`--bx:${FETES.bordeaux};--bx-clair:${FETES.bordeauxClair};`}>
+  <div class="container-paolisa pt-3 md:pt-8 pb-10 md:pb-16">
+    <div class="hero-fetes-grid">
+      <a href="/cadeaux" class="hero-fetes-band" aria-label="Voir les idées cadeaux">
+        <div class="hero-fetes-lineup">
+          {lineup.map((p) => (
+            <img src={p.src} alt={p.alt} style={`height:${p.h}%`} loading="eager" decoding="async" />
+          ))}
+        </div>
+      </a>
+
+      <div class="hero-fetes-text">
+        <p class="mono-label hero-fetes-accent mb-3 md:mb-5">LES FÊTES CHEZ PAOLISA</p>
+        <h1 class="display-l hero-fetes-accent mb-3 md:mb-5">Offrir un rituel.</h1>
+        <p class="body-m text-ink-secondary mb-5 md:mb-8">
+          Des soins vegans fabriqués en Europe, à glisser sous le sapin.
+          Choisissez un budget, on vous guide.
+        </p>
+
+        <ul class="hero-fetes-tranches mb-5 md:mb-8">
+          {TRANCHES.map((t, i) => (
+            <li>
+              <a href={`/cadeaux#${t.id}`} class:list={['hero-fetes-tranche', i === TRANCHES.length - 1 && 'is-plein']}>
+                <span class="hero-fetes-tranche-label">{t.label}</span>
+                <span class="hero-fetes-tranche-hint">{t.hint} →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <a href="/diagnostic" class="caption text-ink-secondary underline underline-offset-4">
+          Vous hésitez sur le type de peau ? Le diagnostic en trois questions
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-fetes-accent { color: var(--bx); }
+  .hero-fetes-grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 768px) {
+    .hero-fetes-grid { grid-template-columns: 1.1fr 1fr; gap: 3.5rem; align-items: center; }
+  }
+  .hero-fetes-band {
+    display: block;
+    position: relative;
+    height: 210px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--bx);
+    background: repeating-linear-gradient(90deg, var(--bx-clair) 0 14px, #FBF8F1 14px 28px);
+  }
+  @media (min-width: 768px) { .hero-fetes-band { height: 460px; border-radius: 18px; } }
+  .hero-fetes-lineup {
+    position: absolute;
+    inset: 12% 4% 8% 4%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3%;
+  }
+  .hero-fetes-lineup img { width: auto; max-width: 15%; object-fit: contain; transition: transform 200ms ease-in-out; }
+  .hero-fetes-band:hover .hero-fetes-lineup img { transform: translateY(-4px); }
+  .hero-fetes-tranches { display: flex; flex-direction: column; gap: 0.5rem; }
+  .hero-fetes-tranche {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 46px;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--bx);
+    border-radius: 10px;
+    color: var(--bx);
+    transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+  }
+  .hero-fetes-tranche:hover { background: var(--bx-clair); }
+  .hero-fetes-tranche.is-plein { background: var(--bx); color: #FBF8F1; }
+  .hero-fetes-tranche.is-plein:hover { opacity: 0.9; }
+  .hero-fetes-tranche-label { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1rem; font-weight: 500; }
+  .hero-fetes-tranche-hint { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; text-align: right; }
+</style>
