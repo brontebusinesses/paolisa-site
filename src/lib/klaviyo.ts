@@ -78,11 +78,10 @@ export async function subscribeNewsletter(
               type: 'profile',
               attributes: {
                 email,
-                properties: {
-                  ...(birthday ? { Birthday: birthday } : {}),
-                  ...(origine?.courante ? { 'Origine inscription': origine.courante } : {}),
-                  ...(origine?.premiere ? { 'Origine premiere visite': origine.premiere } : {}),
-                },
+                /* Pas de `properties` ici : Klaviyo les refuse désormais sur cet
+                   endpoint (« 'properties' is not a valid field », erreur 400 vue le
+                   29/11/2026, toutes les inscriptions échouaient). Elles sont
+                   envoyées juste après par setProfileProperties(). */
                 subscriptions: {
                   email: {
                     marketing: {
@@ -117,6 +116,16 @@ export async function subscribeNewsletter(
     );
 
     if (res.status === 202 || res.status === 200) {
+      // Propriétés du profil (anniversaire, origine) : ne bloque pas l'inscription.
+      try {
+        await setProfileProperties(email, {
+          ...(birthday ? { Birthday: birthday } : {}),
+          ...(origine?.courante ? { 'Origine inscription': origine.courante } : {}),
+          ...(origine?.premiere ? { 'Origine premiere visite': origine.premiere } : {}),
+        });
+      } catch (propErr) {
+        console.error('[klaviyo] profile properties failed (non-blocking)', propErr);
+      }
       // Tracking événement source — ne bloque pas l'inscription si ça échoue.
       try {
         await trackNewsletterSignupEvent(email, sourceKey, source, origine, waitlist);
@@ -133,6 +142,23 @@ export async function subscribeNewsletter(
       ok: false,
       error: err instanceof Error ? err.message : 'Unknown Klaviyo error',
     };
+  }
+}
+
+/**
+ * Crée ou met à jour le profil avec des propriétés personnalisées
+ * (POST /profile-import/ = upsert par email).
+ */
+async function setProfileProperties(email: string, properties: Record<string, string>): Promise<void> {
+  if (!Object.keys(properties).length) return;
+  const res = await fetch(`${KLAVIYO_BASE}/profile-import/`, {
+    method: 'POST',
+    headers: baseHeaders(),
+    body: JSON.stringify({ data: { type: 'profile', attributes: { email, properties } } }),
+  });
+  if (res.status !== 200 && res.status !== 201) {
+    const text = await res.text();
+    throw new Error(`Klaviyo profile-import ${res.status} : ${text.slice(0, 200)}`);
   }
 }
 
