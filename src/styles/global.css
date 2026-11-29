@@ -32,6 +32,26 @@
     --line-faint: #EAE2D2;
 
     --terracotta: #A85A35;
+
+    /* Canaux RGB lus par Tailwind (tailwind.config.js) pour pouvoir changer
+       la couleur d'encre en un seul endroit. Valeurs = brun de la charte. */
+    --c-dark: 75 55 41;
+    --c-ink1: 75 55 41;
+    --c-ink2: 92 74 58;
+    --c-ink3: 141 122 102;
+  }
+
+  /* Fêtes 2026 (Bronté, 29/11) : tout ce qui est brun passe en bordeaux.
+     Classe posée sur <html> par BaseLayout tant que fetesActives(). */
+  html.fetes {
+    --bg-dark: #6E1F2B;
+    --ink-primary: #6E1F2B;
+    --ink-secondary: #5E2A31;
+    --ink-tertiary: #9A6E72;
+    --c-dark: 110 31 43;
+    --c-ink1: 110 31 43;
+    --c-ink2: 94 42 49;
+    --c-ink3: 154 110 114;
   }
 
   html {

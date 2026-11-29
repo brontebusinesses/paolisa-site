@@ -37,6 +37,8 @@ const linkInk = transparent && overlayInk === 'light' ? 'text-ink-inverse' : 'te
 
 /** Le wordmark n'est escamoté que si le header est réellement transparent. */
 const wordmarkHidden = transparent && hideWordmarkAtTop;
+import { FETES, fetesActives } from '../lib/fetes';
+const fetes = fetesActives();
 ---
 
 <header
@@ -155,6 +157,17 @@ const wordmarkHidden = transparent && hideWordmarkAtTop;
   </div>
 
   <nav class="container-paolisa flex-1 flex flex-col items-start py-12 md:py-20">
+    {
+      fetes && (
+        <a
+          href="/cadeaux"
+          class="inline-flex items-center gap-3 mb-6 md:mb-8 hover:opacity-70 transition-opacity duration-150 ease-in-out"
+          style={`color:${FETES.bordeaux}`}
+        >
+          <span class="display-m">IDÉES CADEAUX</span>
+        </a>
+      )
+    }
     <a
       href="/gamme#la-notte"
       class="inline-flex items-center gap-3 mb-12 md:mb-16 hover:opacity-70 transition-opacity duration-150 ease-in-out"

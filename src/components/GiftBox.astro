@@ -1,0 +1,72 @@
+---
+/**
+ * <GiftBox /> : paquet cadeau dessiné (fêtes 2026, choix de Bronté le 29/11 :
+ * « j'aime bien quand il y a le petit cadeau »). Papier rayé bordeaux clair et
+ * crème (motif du packaging LA NOTTE), ruban bordeaux en croix, nœud, étiquette.
+ * Aucune photo produit : les flacons détourés et assemblés ne rendaient pas bien.
+ *
+ * Remplit son conteneur (100 % largeur et hauteur) : c'est le parent qui fixe
+ * la taille et l'arrondi.
+ */
+import { FETES } from '../lib/fetes';
+
+interface Props {
+  /** Texte de l'étiquette, en majuscules mono. */
+  tag?: string;
+  /** Taille du nœud en px. Sans valeur : hérite de --bow (défaut 220px),
+   *  ce qui permet au parent de la changer selon l'écran. */
+  bow?: number;
+}
+const { tag = 'POUR TOI', bow } = Astro.props;
+const tailles = bow ? `--bow:${bow}px;` : '';
+---
+
+<div class="giftbox" style={`--bx:${FETES.bordeaux};--bx-clair:${FETES.bordeauxClair};${tailles}`} aria-hidden="true">
+  <div class="giftbox-v"></div>
+  <div class="giftbox-h"></div>
+  <svg class="giftbox-noeud" viewBox="0 0 220 200">
+    <path d="M110 110 C 60 40, 10 60, 30 110 C 45 150, 90 130, 110 110 Z" fill="#7E2633" stroke="#5A1823" stroke-width="2" />
+    <path d="M110 110 C 160 40, 210 60, 190 110 C 175 150, 130 130, 110 110 Z" fill="#7E2633" stroke="#5A1823" stroke-width="2" />
+    <path d="M104 116 L 70 196 L 92 186 L 108 196 Z" fill="#6E1F2B" />
+    <path d="M116 116 L 150 196 L 128 186 L 112 196 Z" fill="#6E1F2B" />
+    <ellipse cx="110" cy="112" rx="17" ry="15" fill="#5A1823" />
+  </svg>
+  {tag && <span class="giftbox-tag">{tag} ●</span>}
+</div>
+
+<style>
+  .giftbox {
+    --b: var(--bow, 220px);
+    --r: calc(var(--b) * 0.21);
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, var(--bx-clair) 0 14px, #FBF8F1 14px 28px);
+    overflow: hidden;
+  }
+  .giftbox-v { position: absolute; top: 0; bottom: 0; left: 58%; width: var(--r); margin-left: calc(var(--r) / -2); background: var(--bx); }
+  .giftbox-h { position: absolute; left: 0; right: 0; top: 42%; height: var(--r); margin-top: calc(var(--r) / -2); background: var(--bx); }
+  .giftbox-noeud {
+    position: absolute;
+    left: 58%;
+    top: 42%;
+    width: var(--b);
+    height: calc(var(--b) * 0.91);
+    /* le centre du nœud (110,112 dans le viewBox) tombe sur le croisement du ruban */
+    transform: translate(-50%, -56%);
+    transition: transform 250ms ease-in-out;
+  }
+  .giftbox-tag {
+    position: absolute;
+    left: 7%;
+    bottom: 9%;
+    transform: rotate(-6deg);
+    background: #FBF8F1;
+    border: 1px solid var(--bx);
+    color: var(--bx);
+    padding: 0.45em 0.8em;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+</style>

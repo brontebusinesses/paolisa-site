@@ -3,6 +3,7 @@
  * BaseLayout — fonts (Raleway/Bricolage Grotesque/Karla/JetBrains Mono) + CSS global + panier + Judge.me.
  */
 import '../styles/global.css';
+import { fetesActives } from '../lib/fetes';
 import Analytics from '@vercel/analytics/astro';
 import JudgeMe from '../components/JudgeMe.astro';
 import Cart from '../components/Cart.astro';
@@ -30,7 +31,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://paolisa.
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class={fetesActives() ? 'fetes' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

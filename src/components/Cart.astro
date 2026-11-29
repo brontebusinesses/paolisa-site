@@ -50,7 +50,7 @@
 </div>
 
 <script>
-  import { addItem, count, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree } from '../lib/cart-client';
+  import { addItem, count, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree, onlyGiftCards, ensembleSavingsCents } from '../lib/cart-client';
 
   const updateBadge = () => {
     document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((el) => {
@@ -68,10 +68,10 @@
     (toast.querySelector('[data-toast-img]') as HTMLImageElement).src = line.image;
     toast.querySelector('[data-toast-title]')!.textContent = line.title;
     toast.querySelector('[data-toast-meta]')!.textContent = `Quantité ${line.qty} · ${money(line.priceCents * line.qty)}`;
-    toast.querySelector('[data-toast-subtotal]')!.textContent = money(subtotalCents());
+    toast.querySelector('[data-toast-subtotal]')!.textContent = money(subtotalCents() - ensembleSavingsCents());
     (toast.querySelector('[data-toast-checkout]') as HTMLAnchorElement).href = checkoutUrl();
     const nudge = toast.querySelector('[data-toast-nudge]') as HTMLElement;
-    if (freeShipping()) {
+    if (onlyGiftCards() || freeShipping()) {
       nudge.classList.add('hidden');
     } else {
       nudge.textContent = `Plus que ${money(remainingForFree())} pour la livraison offerte.`;
@@ -115,6 +115,7 @@
         qty: 1,
         image: btn.dataset.image!,
         href: btn.dataset.href!,
+        giftCard: btn.dataset.giftCard === 'true',
       };
       addItem(line);
       show(line);

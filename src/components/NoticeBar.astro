@@ -9,20 +9,40 @@
  * passer un filet de la page derrière les deux barres — invisible sur fond
  * crème, mais bien visible depuis que le hero d'accueil remonte sous le header.
  */
+import { FETES, fetesActives } from '../lib/fetes';
+
 interface Props {
   message: string;
   dismissible?: boolean;
 }
 
 const { message, dismissible = false } = Astro.props;
+
+/* Fêtes 2026 : fond bordeaux + message « date limite Noël ». Le message de
+   base (`message`) est rendu caché et reprend la place, côté navigateur,
+   dès que la date limite est passée. Voir lib/fetes.ts. */
+const fetes = fetesActives();
 ---
 
 <div
-  class="fixed top-0 inset-x-0 z-50 bg-bg-dark text-line-subtle h-9 flex items-center text-center"
+  class={`fixed top-0 inset-x-0 z-50 ${fetes ? '' : 'bg-bg-dark'} text-line-subtle h-9 flex items-center text-center`}
+  style={fetes ? `background:${FETES.bordeaux}` : undefined}
   data-notice-bar
 >
   <div class="container-paolisa w-full flex items-center justify-center gap-4">
-    <span class="font-mono uppercase text-[10px] tracking-[0.18em]">{message}</span>
+    {
+      fetes ? (
+        <>
+          <span class="font-mono uppercase text-[10px] tracking-[0.18em]" data-fetes-msg data-deadline={FETES.dateLimiteNoel}>
+            COMMANDEZ AVANT LE {FETES.dateLimiteLabel} POUR NOËL
+            <span class="hidden md:inline"> · LIVRAISON OFFERTE DÈS 60 €</span>
+          </span>
+          <span class="font-mono uppercase text-[10px] tracking-[0.18em] hidden" data-fetes-fallback>{message}</span>
+        </>
+      ) : (
+        <span class="font-mono uppercase text-[10px] tracking-[0.18em]">{message}</span>
+      )
+    }
     {
       dismissible && (
         <button
@@ -46,6 +66,22 @@ const { message, dismissible = false } = Astro.props;
       btn?.addEventListener('click', () => {
         bar?.remove();
       });
+    </script>
+  )
+}
+
+{
+  fetes && (
+    <script is:inline>
+      (function () {
+        var m = document.querySelector('[data-fetes-msg]');
+        var f = document.querySelector('[data-fetes-fallback]');
+        if (!m || !f) return;
+        if (Date.now() > new Date(m.getAttribute('data-deadline')).getTime()) {
+          m.classList.add('hidden');
+          f.classList.remove('hidden');
+        }
+      })();
     </script>
   )
 }

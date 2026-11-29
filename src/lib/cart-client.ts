@@ -4,6 +4,7 @@
  * (via un permalink /cart/{variant}:{qty},…).
  */
 import { parametresOrigine } from './attribution';
+import { DUOS } from './fetes';
 
 export interface CartLine {
   variantId: string;
@@ -13,6 +14,9 @@ export interface CartLine {
   qty: number;
   image: string;
   href: string;
+  /** Carte cadeau : pas d'expédition (code envoyé par email), et exclue du
+   *  seuil de livraison offerte, comme le fait Shopify au paiement. */
+  giftCard?: boolean;
 }
 
 const KEY = 'paolisa_cart_v1';
@@ -68,13 +72,39 @@ export function money(cents: number): string {
   return (cents / 100).toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' });
 }
 
-/** Livraison offerte dès 60 € d'achat. */
+/** Remise « ensemble » (duos et packs à prix réduit, voir DUOS dans fetes.ts).
+ *  Shopify l'applique lui-même au paiement ; ici on ne fait que l'afficher.
+ *  Nombre d'ensembles complets = plus petite quantité parmi leurs produits. */
+export function ensembleSavingsCents(): number {
+  const cart = getCart();
+  return DUOS.reduce((total, d) => {
+    const lignes = d.slugs.map((s) => cart.find((l) => l.slug === s));
+    if (lignes.some((l) => !l)) return total;
+    const n = Math.min(...lignes.map((l) => l!.qty));
+    const plein = lignes.reduce((x, l) => x + l!.priceCents, 0);
+    return total + n * Math.max(0, plein - d.prixCents);
+  }, 0);
+}
+
+/** Sous-total des articles à expédier (sans les cartes cadeaux), remises
+ *  d'ensemble déduites : c'est ce montant que Shopify compare au seuil de 60 €. */
+export function shippableSubtotalCents(): number {
+  const brut = getCart().filter((l) => !l.giftCard).reduce((n, l) => n + l.priceCents * l.qty, 0);
+  return brut - ensembleSavingsCents();
+}
+/** Panier composé uniquement de cartes cadeaux : rien à expédier. */
+export function onlyGiftCards(): boolean {
+  const cart = getCart();
+  return cart.length > 0 && cart.every((l) => l.giftCard);
+}
+
+/** Livraison offerte dès 60 € d'achat (cartes cadeaux non comprises). */
 export const FREE_SHIPPING_CENTS = 6000;
 export function freeShipping(): boolean {
-  return subtotalCents() >= FREE_SHIPPING_CENTS;
+  return shippableSubtotalCents() >= FREE_SHIPPING_CENTS;
 }
 export function remainingForFree(): number {
-  return Math.max(0, FREE_SHIPPING_CENTS - subtotalCents());
+  return Math.max(0, FREE_SHIPPING_CENTS - shippableSubtotalCents());
 }
 
 /**

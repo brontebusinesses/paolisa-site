@@ -62,7 +62,7 @@ const addAttrs = {
 <div class="group relative bg-bg-secondary hover:bg-bg-tertiary transition-colors duration-200 ease-in-out">
   <a href={href} class="block">
     {/* Arche §2.4 — photo du flacon */}
-    <div class="relative w-full aspect-[3/4] overflow-hidden arch bg-bg-primary" style="border: 1px solid #4B3729">
+    <div class="relative w-full aspect-[3/4] overflow-hidden arch bg-bg-primary" style="border: 1px solid var(--ink-primary)">
       {
         image ? (
           <img
@@ -86,8 +86,10 @@ const addAttrs = {
       {subtitle && <p class="body-m text-ink-tertiary mb-4">{subtitle}</p>}
       {!subtitle && <div class="mb-4"></div>}
       <div class="flex items-baseline justify-between pr-12 md:pr-0">
-        <span class="font-mono text-ink-tertiary text-[11px] tracking-[0.05em]">{price}</span>
-        {status && <span class="mono-micro text-ink-tertiary">{status}</span>}
+        {/* nowrap : sur mobile, le prix se cassait (« 29DISPONIBLE € »). Le statut
+            est masqué sous md, où le bouton « + » dit déjà que c'est disponible. */}
+        <span class="font-mono text-ink-tertiary text-[11px] tracking-[0.05em] whitespace-nowrap">{price}</span>
+        {status && <span class="mono-micro text-ink-tertiary hidden md:inline">{status}</span>}
       </div>
     </div>
   </a>

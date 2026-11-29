@@ -1,0 +1,340 @@
+---
+/**
+ * Page « Idées cadeaux » (fêtes 2026), validée par Bronté le 29/11/2026.
+ *
+ * Guide par budget en trois tranches (lib/fetes.ts > TRANCHES). Les deux
+ * premières listent les produits réels du catalogue dont le prix tombe dans
+ * la tranche ; la troisième propose des duos (lib/fetes.ts > DUOS), qui
+ * passent le seuil de livraison offerte (60 €).
+ *
+ * Chaque ensemble est un paquet cadeau (<GiftBox />) qui s ouvre au clic
+ * (details/summary, sans JS) sur ses produits, chacun ajoutable seul.
+ * Les ensembles ne sont PAS des produits Shopify : le bouton ajoute chaque produit
+ * au panier local, puis ouvre /panier. Si de vrais coffrets Selfnamed arrivent,
+ * on les ajoute au catalogue et ils tomberont d'eux-mêmes dans la bonne tranche.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NoticeBar from '../components/NoticeBar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import GiftBox from '../components/GiftBox.astro';
+import { productList, getProduct, productLabel, type Product } from '../lib/products';
+import { isStoreOpen } from '../lib/store-status';
+import { FETES, TRANCHES, DUOS, CARTE_CADEAU, carteCadeauDispo } from '../lib/fetes';
+
+const storeOpen = isStoreOpen();
+const carte = carteCadeauDispo();
+const carteDefaut = CARTE_CADEAU.montants[1];
+const euros = (c: number) =>
+  new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
+
+const vendables = productList()
+  .filter((p) => p.available && !p.comingSoon)
+  .sort((a, b) => a.priceCents - b.priceCents);
+
+const parTranche = TRANCHES.slice(0, 2).map((t) => ({
+  ...t,
+  produits: vendables.filter((p) => p.priceCents >= t.min && p.priceCents < t.max),
+}));
+const tranchePlus = TRANCHES[2];
+
+const duos = DUOS.map((d) => {
+  const items = d.slugs.map((s) => getProduct(s)).filter((p): p is Product => !!p && p.available);
+  const total = items.reduce((n, p) => n + p.priceCents, 0);
+  return { ...d, items, total, economie: total - d.prixCents };
+}).filter((d) => d.items.length === d.slugs.length);
+
+/* Cases de complément (retour de Bronté le 29/11 : « un bloc où il n'y a
+   rien, c'est moche »). Grille à 2 colonnes, puis 4 à partir de lg : on
+   ajoute autant de cartes « paquet cadeau » qu'il manque de cases pour finir
+   la dernière rangée, chacune visible seulement là où elle sert. */
+const prixMinEnsemble = duos.length ? Math.min(...duos.map((d) => d.prixCents)) : 0;
+const complements = (n: number) => {
+  const pour4 = (4 - (n % 4)) % 4;
+  const pour2 = n % 2;
+  return Array.from({ length: Math.max(pour4, pour2) }, (_, i) =>
+    [i < pour2 ? 'block' : 'hidden', i < pour4 ? 'lg:block' : 'lg:hidden'].join(' '),
+  );
+};
+---
+
+<BaseLayout
+  title="Idées cadeaux | Paolisa"
+  description="Idées cadeaux skincare végane fabriquée en Europe : moins de 30 €, de 30 à 60 €, et des duos dès 60 € avec livraison offerte."
+>
+  <NoticeBar message="LIVRAISON OFFERTE DÈS 60 € EN UE · RETOURS SOUS 30 JOURS" />
+  <Header transparent={false} currentPath="/cadeaux" />
+
+  <main style={`--bx:${FETES.bordeaux};--bx-clair:${FETES.bordeauxClair};`}>
+    <section class="container-paolisa pt-8 md:pt-12 pb-8 md:pb-12">
+      <p class="mono-label mb-4 cadeaux-accent">LES FÊTES CHEZ PAOLISA</p>
+      <h1 class="display-l mb-4 cadeaux-accent">Idées cadeaux</h1>
+      <p class="body-l text-ink-secondary max-w-prose mb-8">
+        Un soin choisi, plutôt qu'un de plus. Choisissez un budget.
+        Pour une livraison avant Noël, commandez avant le {FETES.dateLimiteLabel}.
+      </p>
+      <nav class="cadeaux-nav" aria-label="Budgets">
+        {TRANCHES.map((t) => <a href={`#${t.id}`} class="cadeaux-chip">{t.label}</a>)}
+        {carte && <a href="#carte-cadeau" class="cadeaux-chip">Carte cadeau</a>}
+      </nav>
+    </section>
+
+    {parTranche.map((t) => (
+      <section id={t.id} class="container-paolisa pb-14 md:pb-20 scroll-mt-28">
+        <div class="flex items-center gap-4 mb-8">
+          <p class="mono-label whitespace-nowrap cadeaux-accent">{t.label.toUpperCase()}</p>
+          <span class="flex-1 border-t border-line-subtle"></span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line-faint border border-line-faint">
+          {t.produits.map((p) => (
+            <ProductCard
+              href={p.href}
+              image={p.cardImage}
+              imageAlt={p.title}
+              eyebrow={`${productLabel(p)} / ${p.category}`}
+              title={p.title}
+              subtitle={p.subtitle}
+              price={p.priceLabel}
+              status={p.status}
+              quickAdd={storeOpen && p.available}
+              variantId={p.shopifyVariantId}
+              slug={p.slug}
+              priceCents={p.priceCents}
+              accentColor={p.accentColor}
+            />
+          ))}
+          {complements(t.produits.length).map((cls) => (
+            <a href={`#${tranchePlus.id}`} class={`${cls} group bg-bg-secondary hover:bg-bg-tertiary transition-colors duration-200 ease-in-out`}>
+              <div class="relative w-full aspect-[3/4] overflow-hidden arch" style="border: 1px solid var(--ink-primary); --bow: 120px;">
+                <GiftBox tag="À OFFRIR" />
+              </div>
+              <div class="px-4 md:px-6 py-6 border-t border-line-subtle">
+                <p class="mono-label mb-3">LES ENSEMBLES / CADEAU</p>
+                <h3 class="display-s mb-1">Envie d'offrir plus ?</h3>
+                <p class="body-m text-ink-tertiary mb-4">Duos et trio à {euros(prixMinEnsemble)}, livraison offerte</p>
+                <span class="font-mono text-ink-tertiary text-[11px] tracking-[0.05em]">VOIR LES ENSEMBLES ↓</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section id={tranchePlus.id} class="container-paolisa pb-16 md:pb-24 scroll-mt-28">
+      <div class="flex items-center gap-4 mb-3">
+        <p class="mono-label whitespace-nowrap cadeaux-accent">{tranchePlus.label.toUpperCase()}</p>
+        <span class="flex-1 border-t border-line-subtle"></span>
+      </div>
+      <p class="body-m text-ink-secondary mb-8">Achetés ensemble, ils reviennent moins cher. Et la livraison est offerte.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+        {duos.map((d) => (
+          <article class="cadeaux-duo">
+            <details class="cadeaux-paquet">
+              <summary>
+                <div class="cadeaux-paquet-boite"><GiftBox tag={d.title.toUpperCase()} /></div>
+                <span class="cadeaux-paquet-hint">
+                  <span class="ferme">OUVRIR LE CADEAU ↓</span><span class="ouvert">REFERMER ↑</span>
+                </span>
+              </summary>
+              <ul class="cadeaux-contenu">
+                {d.items.map((p) => (
+                  <li>
+                    <a href={p.href} class="cadeaux-contenu-photo"><img src={p.cardImage} alt={p.title} loading="lazy" /></a>
+                    <div class="min-w-0 flex-1">
+                      <a href={p.href} class="display-s block">{p.title}</a>
+                      <span class="caption text-ink-tertiary">{p.subtitle}</span>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="block mb-1">{p.priceLabel}</span>
+                      {storeOpen && (
+                        <button
+                          type="button"
+                          class="cadeaux-plus"
+                          aria-label={`Ajouter ${p.title} au panier`}
+                          data-quick-add
+                          data-variant={p.shopifyVariantId}
+                          data-slug={p.slug}
+                          data-title={p.title}
+                          data-price={p.priceCents}
+                          data-image={p.cardImage}
+                          data-href={p.href}
+                        >+</button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <div class="p-5">
+              <h2 class="display-s mb-2 cadeaux-accent">{d.title}</h2>
+              <p class="body-m text-ink-secondary mb-4">{d.pitch}</p>
+              <div class="flex items-center justify-between gap-3">
+                <span class="flex flex-col">
+                  <span class="caption text-ink-tertiary"><s>{euros(d.total)}</s> · {euros(d.economie)} d'économie</span>
+                  <span class="display-s">{euros(d.prixCents)}</span>
+                </span>
+                {storeOpen && (
+                  <button
+                    type="button"
+                    class="cadeaux-duo-btn"
+                    data-duo={JSON.stringify(d.items.map((p) => ({
+                      variantId: p.shopifyVariantId, slug: p.slug, title: p.title,
+                      priceCents: p.priceCents, qty: 1, image: p.cardImage, href: p.href,
+                    })))}
+                  >
+                    AJOUTER →
+                  </button>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="caption text-ink-tertiary mt-8">
+        Vous hésitez sur son type de peau ?
+        <a href="/diagnostic" class="underline underline-offset-2">Le diagnostic en trois questions</a>.
+      </p>
+    </section>
+    {carte && (
+      <section id="carte-cadeau" class="container-paolisa pb-16 md:pb-24 scroll-mt-28">
+        <div class="flex items-center gap-4 mb-8">
+          <p class="mono-label whitespace-nowrap cadeaux-accent">LA CARTE CADEAU</p>
+          <span class="flex-1 border-t border-line-subtle"></span>
+        </div>
+        <div class="cadeaux-carte">
+          <div class="cadeaux-carte-visuel"><GiftBox tag="CARTE CADEAU" /></div>
+          <div class="cadeaux-carte-texte">
+            <h2 class="display-m mb-3 cadeaux-accent">Offrir le choix.</h2>
+            <p class="body-m text-ink-secondary mb-6">
+              Après le paiement, vous recevez par email un code unique, à transmettre
+              ou à imprimer. Il se saisit au paiement sur paolisa.eu, sur toute la gamme.
+            </p>
+            <fieldset class="mb-6">
+              <legend class="mono-label mb-3">MONTANT</legend>
+              <div class="cadeaux-montants">
+                {CARTE_CADEAU.montants.map((m) => (
+                  <label>
+                    <input type="radio" name="montant-carte" value={m.variantId} data-euros={m.euros} checked={m === carteDefaut} />
+                    <span>{m.euros} €</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {storeOpen && (
+              <button
+                type="button"
+                class="cadeaux-duo-btn"
+                data-carte-btn
+                data-quick-add
+                data-gift-card="true"
+                data-variant={carteDefaut.variantId}
+                data-slug={`${CARTE_CADEAU.handle}-${carteDefaut.euros}`}
+                data-title={`Carte cadeau ${carteDefaut.euros} €`}
+                data-price={carteDefaut.euros * 100}
+                data-image={CARTE_CADEAU.image}
+                data-href="/cadeaux#carte-cadeau"
+              >
+                AJOUTER AU PANIER →
+              </button>
+            )}
+            <p class="caption text-ink-tertiary mt-4">Aucune livraison : le code arrive par email.</p>
+          </div>
+        </div>
+      </section>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { addItem } from '../lib/cart-client';
+  /* Carte cadeau : le bouton reprend le montant choisi (lu au clic par Cart.astro). */
+  const carteBtn = document.querySelector<HTMLButtonElement>('[data-carte-btn]');
+  document.querySelectorAll<HTMLInputElement>('input[name="montant-carte"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      if (!carteBtn || !r.checked) return;
+      const euros = r.dataset.euros!;
+      carteBtn.dataset.variant = r.value;
+      carteBtn.dataset.slug = `carte-cadeau-${euros}`;
+      carteBtn.dataset.title = `Carte cadeau ${euros} €`;
+      carteBtn.dataset.price = String(Number(euros) * 100);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-duo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lines = JSON.parse(btn.dataset.duo || '[]');
+      lines.forEach((l: Parameters<typeof addItem>[0]) => addItem(l));
+      window.location.href = '/panier';
+    });
+  });
+</script>
+
+<style>
+  .cadeaux-accent { color: var(--bx); }
+  .cadeaux-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cadeaux-chip {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--bx);
+    border-radius: 999px;
+    color: var(--bx);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .cadeaux-chip:hover { background: var(--bx-clair); }
+  .cadeaux-duo { border: 1px solid var(--bx); border-radius: 14px; overflow: hidden; background: #FBF8F1; }
+  .cadeaux-paquet summary { list-style: none; cursor: pointer; }
+  .cadeaux-paquet summary::-webkit-details-marker { display: none; }
+  .cadeaux-paquet-boite { position: relative; height: 220px; --bow: 150px; }
+  .cadeaux-paquet-boite :global(.giftbox-noeud) { transition: transform 250ms ease-in-out; }
+  .cadeaux-paquet summary:hover :global(.giftbox-noeud) { transform: translate(-50%, -56%) scale(1.06); }
+  .cadeaux-paquet-hint {
+    display: block;
+    padding: 0.7rem 1.25rem;
+    border-bottom: 1px solid var(--bx-clair);
+    color: var(--bx);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  .cadeaux-paquet .ouvert, .cadeaux-paquet[open] .ferme { display: none; }
+  .cadeaux-paquet[open] .ouvert { display: inline; }
+  .cadeaux-contenu { padding: 0.5rem 1.25rem; border-bottom: 1px solid var(--bx-clair); }
+  .cadeaux-contenu li { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 0; }
+  .cadeaux-contenu li + li { border-top: 1px solid var(--bx-clair); }
+  .cadeaux-contenu-photo { width: 56px; height: 72px; flex-shrink: 0; overflow: hidden; border-radius: 28px 28px 3px 3px; border: 1px solid var(--bx); }
+  .cadeaux-contenu-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .cadeaux-plus {
+    width: 30px; height: 30px; border-radius: 999px;
+    background: var(--bx); color: #FBF8F1; font-size: 18px; line-height: 1;
+  }
+  .cadeaux-carte { display: grid; gap: 1.5rem; border: 1px solid var(--bx); border-radius: 14px; overflow: hidden; }
+  @media (min-width: 768px) { .cadeaux-carte { grid-template-columns: 1fr 1fr; gap: 0; } }
+  .cadeaux-carte-visuel { position: relative; min-height: 240px; --bow: 170px; }
+  @media (min-width: 768px) { .cadeaux-carte-visuel { min-height: 380px; --bow: 220px; } }
+  .cadeaux-carte-texte { padding: 0 1.25rem 1.5rem; align-self: center; }
+  @media (min-width: 768px) { .cadeaux-carte-texte { padding: 2.5rem; } }
+  .cadeaux-montants { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cadeaux-montants input { position: absolute; opacity: 0; pointer-events: none; }
+  .cadeaux-montants span {
+    display: inline-block; min-width: 4.5rem; text-align: center; padding: 0.6rem 0.9rem;
+    border: 1px solid var(--bx); border-radius: 999px; color: var(--bx); cursor: pointer;
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px;
+  }
+  .cadeaux-montants input:checked + span { background: var(--bx); color: #FBF8F1; }
+  .cadeaux-montants input:focus-visible + span { outline: 2px solid var(--bx); outline-offset: 2px; }
+  .cadeaux-duo-btn {
+    white-space: nowrap;
+    background: var(--bx);
+    color: #FBF8F1;
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  .cadeaux-duo-btn:hover { opacity: 0.9; }
+</style>
