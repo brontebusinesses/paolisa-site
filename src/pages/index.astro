@@ -69,9 +69,9 @@ const ingredientPrinciples = [
   <Header transparent={false} currentPath="/" />
 
   <main>
-    {fetes && <HeroFetes />}
-
-    <HeroAccueilDuo />
+    {/* Fêtes : HeroFetes remplace le hero duo (demande de Bronté le 29/11 :
+        « enlever les 2 bulles »). Le duo revient seul après le 6 janvier. */}
+    {fetes ? <HeroFetes /> : <HeroAccueilDuo />}
 
     <GammeOnglet />
 

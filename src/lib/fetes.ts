@@ -28,8 +28,8 @@ export const fetesActives = (now: Date = new Date()): boolean =>
 
 /** Tranches du guide cadeaux, en centimes (bornes : min inclus, max exclu). */
 export const TRANCHES = [
-  { id: 'moins-de-30', label: 'Moins de 30 €', hint: 'Stick, patchs, tonique', min: 0, max: 3000 },
-  { id: 'de-30-a-60', label: 'De 30 à 60 €', hint: 'Sérum, contour, crème', min: 3000, max: 6000 },
+  { id: 'moins-de-30', label: 'Moins de 30 €', hint: 'Tonique, mousse', min: 0, max: 3000 },
+  { id: 'de-30-a-60', label: 'De 30 à 60 €', hint: 'Crème de nuit, sérum', min: 3000, max: 6000 },
   { id: 'plus-de-60', label: 'Plus de 60 €', hint: 'Duos, livraison offerte', min: 6000, max: Infinity },
 ] as const;
 

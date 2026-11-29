@@ -17,19 +17,24 @@
  */
 import { FETES, TRANCHES } from '../lib/fetes';
 
+/* Uniquement LA NOTTE (retour de Bronté le 29/11 : « que la nouvelle routine »),
+   dans l'ordre du rituel du soir. Les trois flacons sans version détourée
+   (N°04, N°06, N°08) ont été détourés depuis les mockups Selfnamed du 06/09
+   et rangés dans /hero/fetes/. */
 const lineup = [
-  { src: '/hero/duo/stick-solaire.webp', alt: 'Stick solaire SPF50', h: 50 },
-  { src: '/hero/duo/serum.webp', alt: 'N°01 Sérum éclat', h: 62 },
-  { src: '/hero/duo/tonique.webp', alt: 'N°05 Tonique hydratant', h: 82 },
-  { src: '/hero/duo/mousse.webp', alt: 'Mousse nettoyante', h: 76 },
-  { src: '/hero/duo/creme-lissante.webp', alt: 'N°03 Crème lissante', h: 76 },
+  { src: '/hero/duo/mousse.webp', alt: 'Mousse nettoyante', h: 78 },
+  { src: '/hero/fetes/huile-lait.webp', alt: 'N°04 Huile-lait démaquillante', h: 78 },
+  { src: '/hero/duo/tonique.webp', alt: 'N°05 Tonique hydratant', h: 92 },
+  { src: '/hero/fetes/concentre-nuit.webp', alt: 'N°06 Concentré nuit', h: 52 },
   { src: '/hero/duo/contour-nuit.webp', alt: 'N°07 Contour nuit', h: 48 },
+  { src: '/hero/fetes/creme-nuit.webp', alt: 'N°08 Crème de nuit', h: 72 },
 ];
 ---
 
 <section class="hero-fetes bg-bg-primary" aria-label="Les fêtes chez Paolisa" style={`--bx:${FETES.bordeaux};--bx-clair:${FETES.bordeauxClair};`}>
   <div class="container-paolisa pt-3 md:pt-8 pb-10 md:pb-16">
     <div class="hero-fetes-grid">
+      <div>
       <a href="/cadeaux" class="hero-fetes-band" aria-label="Voir les idées cadeaux">
         <div class="hero-fetes-lineup">
           {lineup.map((p) => (
@@ -37,6 +42,10 @@ const lineup = [
           ))}
         </div>
       </a>
+      <a href="/gamme#la-notte" class="hero-fetes-notte">
+        <span>LA NOTTE, LE NOUVEAU RITUEL DU SOIR</span><span aria-hidden="true">→</span>
+      </a>
+      </div>
 
       <div class="hero-fetes-text">
         <p class="mono-label hero-fetes-accent mb-3 md:mb-5">LES FÊTES CHEZ PAOLISA</p>
@@ -87,9 +96,11 @@ const lineup = [
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    gap: 3%;
+    gap: 2.5%;
   }
-  .hero-fetes-lineup img { width: auto; max-width: 15%; object-fit: contain; transition: transform 200ms ease-in-out; }
+  .hero-fetes-lineup img { width: auto; max-width: 17%; object-fit: contain; object-position: bottom; transition: transform 200ms ease-in-out; }
+  .hero-fetes-notte { display: flex; justify-content: space-between; margin-top: 0.6rem; color: var(--bx); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.14em; }
+  .hero-fetes-notte:hover { opacity: 0.75; }
   .hero-fetes-band:hover .hero-fetes-lineup img { transform: translateY(-4px); }
   .hero-fetes-tranches { display: flex; flex-direction: column; gap: 0.5rem; }
   .hero-fetes-tranche {
@@ -107,6 +118,6 @@ const lineup = [
   .hero-fetes-tranche:hover { background: var(--bx-clair); }
   .hero-fetes-tranche.is-plein { background: var(--bx); color: #FBF8F1; }
   .hero-fetes-tranche.is-plein:hover { opacity: 0.9; }
-  .hero-fetes-tranche-label { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1rem; font-weight: 500; }
+  .hero-fetes-tranche-label { white-space: nowrap; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1rem; font-weight: 500; }
   .hero-fetes-tranche-hint { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; text-align: right; }
 </style>
