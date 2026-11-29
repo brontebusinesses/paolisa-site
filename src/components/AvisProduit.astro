@@ -37,10 +37,14 @@ const { productId } = Astro.props;
           </button>
 
           <div class="hidden mt-8" data-avis-form-wrapper>
-            <div class="hidden border-t border-line-subtle pt-4 mb-6" data-avis-ok role="status">
-              <p class="mono-label text-ink-primary mb-1">— MERCI —</p>
+            {/* Message de confirmation bien visible (retour de Bronté le 29/11 : les
+                clientes ne voyaient pas que leur avis était parti). Le formulaire est
+                masqué à l'envoi et ce bloc est ramené à l'écran. */}
+            <div class="hidden border border-ink-primary bg-bg-secondary p-6 mb-6 scroll-mt-32" data-avis-ok role="status" tabindex="-1">
+              <p class="mono-label text-ink-primary mb-3">MERCI ●</p>
+              <p class="display-s mb-2">Votre avis a bien été envoyé.</p>
               <p class="body-m text-ink-secondary">
-                Votre avis a été envoyé.
+                Il sera publié sous peu, après une rapide relecture. Merci d'avoir pris le temps de partager votre rituel.
               </p>
             </div>
             <div class="hidden border-t border-line-subtle pt-4 mb-6" data-avis-erreur role="alert">
@@ -257,6 +261,10 @@ const { productId } = Astro.props;
         if (!res.ok || !data.success) throw new Error(data?.error ?? 'Erreur d’envoi.');
 
         ok?.classList.remove('hidden');
+        form.classList.add('hidden');
+        erreur?.classList.add('hidden');
+        ok?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        ok?.focus({ preventScroll: true });
         form.reset();
         stars.forEach((s) => {
           s.classList.remove('bg-ink-primary', 'text-ink-inverse');
