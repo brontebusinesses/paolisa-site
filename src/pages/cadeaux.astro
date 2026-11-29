@@ -42,6 +42,19 @@ const duos = DUOS.map((d) => {
   const total = items.reduce((n, p) => n + p.priceCents, 0);
   return { ...d, items, total };
 }).filter((d) => d.items.length === d.slugs.length);
+
+/* Cases de complément (retour de Bronté le 29/11 : « un bloc où il n'y a
+   rien, c'est moche »). Grille à 2 colonnes, puis 4 à partir de lg : on
+   ajoute autant de cartes « paquet cadeau » qu'il manque de cases pour finir
+   la dernière rangée, chacune visible seulement là où elle sert. */
+const prixMinEnsemble = duos.length ? Math.min(...duos.map((d) => d.total)) : 0;
+const complements = (n: number) => {
+  const pour4 = (4 - (n % 4)) % 4;
+  const pour2 = n % 2;
+  return Array.from({ length: Math.max(pour4, pour2) }, (_, i) =>
+    [i < pour2 ? 'block' : 'hidden', i < pour4 ? 'lg:block' : 'lg:hidden'].join(' '),
+  );
+};
 ---
 
 <BaseLayout
@@ -87,6 +100,19 @@ const duos = DUOS.map((d) => {
               priceCents={p.priceCents}
               accentColor={p.accentColor}
             />
+          ))}
+          {complements(t.produits.length).map((cls) => (
+            <a href={`#${tranchePlus.id}`} class={`${cls} group bg-bg-secondary hover:bg-bg-tertiary transition-colors duration-200 ease-in-out`}>
+              <div class="relative w-full aspect-[3/4] overflow-hidden arch" style="border: 1px solid var(--ink-primary); --bow: 120px;">
+                <GiftBox tag="À OFFRIR" />
+              </div>
+              <div class="px-4 md:px-6 py-6 border-t border-line-subtle">
+                <p class="mono-label mb-3">LES ENSEMBLES / CADEAU</p>
+                <h3 class="display-s mb-1">Envie d'offrir plus ?</h3>
+                <p class="body-m text-ink-tertiary mb-4">Duos et trio dès {euros(prixMinEnsemble)}, livraison offerte</p>
+                <span class="font-mono text-ink-tertiary text-[11px] tracking-[0.05em]">VOIR LES ENSEMBLES ↓</span>
+              </div>
+            </a>
           ))}
         </div>
       </section>
