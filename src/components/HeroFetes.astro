@@ -52,17 +52,21 @@ import GiftBox from './GiftBox.astro';
               </a>
             </li>
           ))}
+          {/* 4e choix, au même niveau que les budgets (retour de Bronté le 29/11 :
+              « on ne voit pas directement qu'il y a des cartes cadeaux »). */}
+          {carteCadeauDispo() && (
+            <li>
+              <a href="/cadeaux#carte-cadeau" class="hero-fetes-tranche">
+                <span class="hero-fetes-tranche-label">Carte cadeau</span>
+                <span class="hero-fetes-tranche-hint">30 à 100 €, par email →</span>
+              </a>
+            </li>
+          )}
         </ul>
 
-        {carteCadeauDispo() ? (
-          <a href="/cadeaux#carte-cadeau" class="caption text-ink-secondary underline underline-offset-4">
-            Vous ne savez pas quoi choisir ? Offrez la carte cadeau
-          </a>
-        ) : (
-          <a href="/diagnostic" class="caption text-ink-secondary underline underline-offset-4">
-            Vous hésitez sur le type de peau ? Le diagnostic en trois questions
-          </a>
-        )}
+        <a href="/diagnostic" class="caption text-ink-secondary underline underline-offset-4">
+          Vous hésitez sur son type de peau ? Le diagnostic en trois questions
+        </a>
       </div>
     </div>
   </div>
