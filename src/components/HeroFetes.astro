@@ -18,7 +18,7 @@
  *
  * Affiché seulement si fetesActives() (lib/fetes.ts), voir index.astro.
  */
-import { FETES, TRANCHES } from '../lib/fetes';
+import { FETES, TRANCHES, carteCadeauDispo } from '../lib/fetes';
 
 import GiftBox from './GiftBox.astro';
 ---
@@ -54,9 +54,15 @@ import GiftBox from './GiftBox.astro';
           ))}
         </ul>
 
-        <a href="/diagnostic" class="caption text-ink-secondary underline underline-offset-4">
-          Vous hésitez sur le type de peau ? Le diagnostic en trois questions
-        </a>
+        {carteCadeauDispo() ? (
+          <a href="/cadeaux#carte-cadeau" class="caption text-ink-secondary underline underline-offset-4">
+            Vous ne savez pas quoi choisir ? Offrez la carte cadeau
+          </a>
+        ) : (
+          <a href="/diagnostic" class="caption text-ink-secondary underline underline-offset-4">
+            Vous hésitez sur le type de peau ? Le diagnostic en trois questions
+          </a>
+        )}
       </div>
     </div>
   </div>

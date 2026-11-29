@@ -13,6 +13,9 @@ export interface CartLine {
   qty: number;
   image: string;
   href: string;
+  /** Carte cadeau : pas d'expédition (code envoyé par email), et exclue du
+   *  seuil de livraison offerte, comme le fait Shopify au paiement. */
+  giftCard?: boolean;
 }
 
 const KEY = 'paolisa_cart_v1';
@@ -68,13 +71,23 @@ export function money(cents: number): string {
   return (cents / 100).toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' });
 }
 
-/** Livraison offerte dès 60 € d'achat. */
+/** Sous-total des articles à expédier (sans les cartes cadeaux). */
+export function shippableSubtotalCents(): number {
+  return getCart().filter((l) => !l.giftCard).reduce((n, l) => n + l.priceCents * l.qty, 0);
+}
+/** Panier composé uniquement de cartes cadeaux : rien à expédier. */
+export function onlyGiftCards(): boolean {
+  const cart = getCart();
+  return cart.length > 0 && cart.every((l) => l.giftCard);
+}
+
+/** Livraison offerte dès 60 € d'achat (cartes cadeaux non comprises). */
 export const FREE_SHIPPING_CENTS = 6000;
 export function freeShipping(): boolean {
-  return subtotalCents() >= FREE_SHIPPING_CENTS;
+  return shippableSubtotalCents() >= FREE_SHIPPING_CENTS;
 }
 export function remainingForFree(): number {
-  return Math.max(0, FREE_SHIPPING_CENTS - subtotalCents());
+  return Math.max(0, FREE_SHIPPING_CENTS - shippableSubtotalCents());
 }
 
 /**

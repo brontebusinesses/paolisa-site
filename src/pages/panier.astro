@@ -61,7 +61,7 @@ import Button from '../components/Button.astro';
 </BaseLayout>
 
 <script>
-  import { getCart, setQty, removeItem, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree } from '../lib/cart-client';
+  import { getCart, setQty, removeItem, subtotalCents, checkoutUrl, money, freeShipping, remainingForFree, onlyGiftCards } from '../lib/cart-client';
 
   const empty = document.querySelector<HTMLElement>('[data-cart-empty]');
   const full = document.querySelector<HTMLElement>('[data-cart-full]');
@@ -109,9 +109,10 @@ import Button from '../components/Button.astro';
         .join('');
     }
     if (subtotalEl) subtotalEl.textContent = money(subtotalCents());
-    if (shipEl) shipEl.textContent = freeShipping() ? 'OFFERTE' : 'Calculée au paiement';
+    const cartesSeules = onlyGiftCards();
+    if (shipEl) shipEl.textContent = cartesSeules ? 'Aucune, code envoyé par email' : freeShipping() ? 'OFFERTE' : 'Calculée au paiement';
     if (nudgeEl) {
-      if (freeShipping()) {
+      if (cartesSeules || freeShipping()) {
         nudgeEl.classList.add('hidden');
       } else {
         nudgeEl.textContent = `Plus que ${money(remainingForFree())} pour la livraison offerte.`;

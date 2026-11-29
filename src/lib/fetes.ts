@@ -56,3 +56,24 @@ export const DUOS = [
     slugs: ['mousse-nettoyante', 'huile-lait-demaquillante', 'tonique'],
   },
 ] as const;
+
+/**
+ * Carte cadeau Shopify (demande de Bronté le 29/11) : vraie carte cadeau
+ * Shopify, le code unique est généré par Shopify et envoyé par email à
+ * l'acheteur après paiement. Montants choisis par Bronté : 30, 50, 75, 100 €.
+ *
+ * Les variantIds viennent du produit Shopify « Carte cadeau Paolisa »
+ * (handle carte-cadeau). Tant qu'ils sont vides, la section n'apparaît pas
+ * sur le site.
+ */
+export const CARTE_CADEAU = {
+  handle: 'carte-cadeau',
+  image: '/hero/fetes/carte-cadeau.png',
+  montants: [
+    { euros: 30, variantId: '' },
+    { euros: 50, variantId: '' },
+    { euros: 75, variantId: '' },
+    { euros: 100, variantId: '' },
+  ],
+};
+export const carteCadeauDispo = (): boolean => CARTE_CADEAU.montants.every((m) => m.variantId);

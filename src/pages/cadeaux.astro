@@ -21,9 +21,11 @@ import ProductCard from '../components/ProductCard.astro';
 import GiftBox from '../components/GiftBox.astro';
 import { productList, getProduct, productLabel, type Product } from '../lib/products';
 import { isStoreOpen } from '../lib/store-status';
-import { FETES, TRANCHES, DUOS } from '../lib/fetes';
+import { FETES, TRANCHES, DUOS, CARTE_CADEAU, carteCadeauDispo } from '../lib/fetes';
 
 const storeOpen = isStoreOpen();
+const carte = carteCadeauDispo();
+const carteDefaut = CARTE_CADEAU.montants[1];
 const euros = (c: number) =>
   new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
 
@@ -74,6 +76,7 @@ const complements = (n: number) => {
       </p>
       <nav class="cadeaux-nav" aria-label="Budgets">
         {TRANCHES.map((t) => <a href={`#${t.id}`} class="cadeaux-chip">{t.label}</a>)}
+        {carte && <a href="#carte-cadeau" class="cadeaux-chip">Carte cadeau</a>}
       </nav>
     </section>
 
@@ -190,6 +193,53 @@ const complements = (n: number) => {
         <a href="/diagnostic" class="underline underline-offset-2">Le diagnostic en trois questions</a>.
       </p>
     </section>
+    {carte && (
+      <section id="carte-cadeau" class="container-paolisa pb-16 md:pb-24 scroll-mt-28">
+        <div class="flex items-center gap-4 mb-8">
+          <p class="mono-label whitespace-nowrap cadeaux-accent">LA CARTE CADEAU</p>
+          <span class="flex-1 border-t border-line-subtle"></span>
+        </div>
+        <div class="cadeaux-carte">
+          <div class="cadeaux-carte-visuel"><GiftBox tag="CARTE CADEAU" /></div>
+          <div class="cadeaux-carte-texte">
+            <h2 class="display-m mb-3 cadeaux-accent">Offrir le choix.</h2>
+            <p class="body-m text-ink-secondary mb-6">
+              Après le paiement, vous recevez par email un code unique, à transmettre
+              ou à imprimer. Il se saisit au paiement sur paolisa.eu, sur toute la gamme.
+            </p>
+            <fieldset class="mb-6">
+              <legend class="mono-label mb-3">MONTANT</legend>
+              <div class="cadeaux-montants">
+                {CARTE_CADEAU.montants.map((m) => (
+                  <label>
+                    <input type="radio" name="montant-carte" value={m.variantId} data-euros={m.euros} checked={m === carteDefaut} />
+                    <span>{m.euros} €</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {storeOpen && (
+              <button
+                type="button"
+                class="cadeaux-duo-btn"
+                data-carte-btn
+                data-quick-add
+                data-gift-card="true"
+                data-variant={carteDefaut.variantId}
+                data-slug={`${CARTE_CADEAU.handle}-${carteDefaut.euros}`}
+                data-title={`Carte cadeau ${carteDefaut.euros} €`}
+                data-price={carteDefaut.euros * 100}
+                data-image={CARTE_CADEAU.image}
+                data-href="/cadeaux#carte-cadeau"
+              >
+                AJOUTER AU PANIER →
+              </button>
+            )}
+            <p class="caption text-ink-tertiary mt-4">Aucune livraison : le code arrive par email.</p>
+          </div>
+        </div>
+      </section>
+    )}
   </main>
 
   <Footer />
@@ -197,6 +247,18 @@ const complements = (n: number) => {
 
 <script>
   import { addItem } from '../lib/cart-client';
+  /* Carte cadeau : le bouton reprend le montant choisi (lu au clic par Cart.astro). */
+  const carteBtn = document.querySelector<HTMLButtonElement>('[data-carte-btn]');
+  document.querySelectorAll<HTMLInputElement>('input[name="montant-carte"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      if (!carteBtn || !r.checked) return;
+      const euros = r.dataset.euros!;
+      carteBtn.dataset.variant = r.value;
+      carteBtn.dataset.slug = `carte-cadeau-${euros}`;
+      carteBtn.dataset.title = `Carte cadeau ${euros} €`;
+      carteBtn.dataset.price = String(Number(euros) * 100);
+    });
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-duo]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const lines = JSON.parse(btn.dataset.duo || '[]');
@@ -246,6 +308,21 @@ const complements = (n: number) => {
     width: 30px; height: 30px; border-radius: 999px;
     background: var(--bx); color: #FBF8F1; font-size: 18px; line-height: 1;
   }
+  .cadeaux-carte { display: grid; gap: 1.5rem; border: 1px solid var(--bx); border-radius: 14px; overflow: hidden; }
+  @media (min-width: 768px) { .cadeaux-carte { grid-template-columns: 1fr 1fr; gap: 0; } }
+  .cadeaux-carte-visuel { position: relative; min-height: 240px; --bow: 170px; }
+  @media (min-width: 768px) { .cadeaux-carte-visuel { min-height: 380px; --bow: 220px; } }
+  .cadeaux-carte-texte { padding: 0 1.25rem 1.5rem; align-self: center; }
+  @media (min-width: 768px) { .cadeaux-carte-texte { padding: 2.5rem; } }
+  .cadeaux-montants { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cadeaux-montants input { position: absolute; opacity: 0; pointer-events: none; }
+  .cadeaux-montants span {
+    display: inline-block; min-width: 4.5rem; text-align: center; padding: 0.6rem 0.9rem;
+    border: 1px solid var(--bx); border-radius: 999px; color: var(--bx); cursor: pointer;
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px;
+  }
+  .cadeaux-montants input:checked + span { background: var(--bx); color: #FBF8F1; }
+  .cadeaux-montants input:focus-visible + span { outline: 2px solid var(--bx); outline-offset: 2px; }
   .cadeaux-duo-btn {
     background: var(--bx);
     color: #FBF8F1;
