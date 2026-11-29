@@ -26,22 +26,41 @@
         couche.setAttribute('aria-hidden', 'true');
         couche.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden';
         var style = document.createElement('style');
-        style.textContent = '@keyframes paolisa-neige{to{transform:translate(var(--dx),105vh);opacity:0}}';
+        style.textContent =
+          '@keyframes paolisa-neige{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.0}}';
         couche.appendChild(style);
-        var n = window.innerWidth < 768 ? 34 : 60;
+        /* Version 2 (Bronté, 29/11 : « des plus gros flocons qu'on voit, qu'on
+           soit un peu surpris ») : vrais flocons en étoile (SVG), 10 à 34 px,
+           plus quelques petits points de neige pour la profondeur. */
+        var branches =
+          '<path d="M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5"/>' +
+          '<path d="M0-10l-2.5-2.5M0-10l2.5-2.5M0 10l-2.5 2.5M0 10l2.5 2.5"/>' +
+          '<path d="M-8.7-5-9.6-8.5M-8.7-5-12-3.8M8.7 5 9.6 8.5M8.7 5 12 3.8"/>' +
+          '<path d="M-8.7 5-12 3.8M-8.7 5-9.6 8.5M8.7-5 12-3.8M8.7-5 9.6-8.5"/>';
+        /* Contour rose-bordeaux sous le blanc : sur le fond ivoire du site,
+           un flocon tout blanc ne se voyait pas. */
+        var flocon =
+          '<svg viewBox="-13 -13 26 26" width="100%" height="100%" fill="none" stroke-linecap="round">' +
+          '<g stroke="#C98A93" stroke-width="3.4" stroke-opacity=".75">' + branches + '</g>' +
+          '<g stroke="#fff" stroke-width="1.7">' + branches + '</g></svg>';
+        var mobile = window.innerWidth < 768;
+        var n = mobile ? 30 : 55;
         for (var i = 0; i < n; i++) {
           var f = document.createElement('span');
-          var taille = 4 + Math.random() * 6;
+          var gros = Math.random() < 0.6;
+          var taille = gros ? 16 + Math.random() * (mobile ? 22 : 28) : 5 + Math.random() * 5;
           f.style.cssText =
-            'position:absolute;top:-12px;border-radius:50%;background:#fff;' +
-            'box-shadow:0 0 3px rgba(110,31,43,.35);opacity:.95;' +
+            'position:absolute;top:-40px;display:block;' +
+            
             'left:' + Math.random() * 100 + '%;width:' + taille + 'px;height:' + taille + 'px;' +
-            '--dx:' + (Math.random() * 60 - 30) + 'px;' +
-            'animation:paolisa-neige ' + (2.2 + Math.random() * 1.3) + 's linear ' + Math.random() * 0.9 + 's forwards';
+            '--dx:' + (Math.random() * 80 - 40) + 'px;--rot:' + (Math.random() * 360 - 180) + 'deg;' +
+            'animation:paolisa-neige ' + (2.6 + Math.random() * 1.6) + 's cubic-bezier(.25,.6,.5,1) ' + Math.random() * 1.1 + 's forwards';
+          if (gros) f.innerHTML = flocon;
+          else f.style.cssText += 'border-radius:50%;background:#fff;border:1.5px solid rgba(201,138,147,.8);';
           couche.appendChild(f);
         }
         document.body.appendChild(couche);
-        setTimeout(function () { couche.remove(); }, 5000);
+        setTimeout(function () { couche.remove(); }, 6500);
       };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
       else demarrer();
